@@ -199,7 +199,7 @@
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1">
             <div class="p-3 rounded-xl bg-frontier-900/90 border border-emerald-500/25">
               <div class="font-display text-xl font-bold text-white">25</div>
-              <div class="font-mono-tag text-[10px] uppercase tracking-wider text-emerald-400">Largest Team Led (20+ Devs)</div>
+              <div class="font-mono-tag text-[10px] uppercase tracking-wider text-emerald-400">Team Members Led</div>
             </div>
             <div class="p-3 rounded-xl bg-frontier-900/90 border border-emerald-500/20">
               <div class="font-display text-xl font-bold text-white">02</div>
@@ -274,7 +274,7 @@
             <div class="font-mono-tag text-xs uppercase tracking-widest text-emerald-300">Optional Bonus Mode // 2D Portfolio Map</div>
             <h2 class="font-display text-2xl sm:text-3xl font-bold text-white mt-1">Director's Archive Room</h2>
             <p class="text-xs sm:text-sm text-stone-400 mt-1">
-              Walk to <strong class="text-white">Stat Terminals</strong> (Funded: Requiem &amp; Orvus, Largest: 25) &amp; <strong class="text-white">Funded Beacons</strong> using <span class="font-mono-tag text-emerald-300">WASD / Arrows / D-Pad</span> + <span class="font-mono-tag text-emerald-300">SPACE</span> (Dash).
+              Built for my teams across the US, Japan, India &amp; Australia. Collect all <strong class="text-emerald-300">3 Relics</strong> (<span class="font-mono-tag text-emerald-300">GAME DIRECTION / NARRATION / VERTICAL SLICE</span>) to unlock a <strong class="text-white">Secret Director Gift &amp; Team Tribute</strong> using <span class="font-mono-tag text-emerald-300">WASD / Arrows / D-Pad</span> + <span class="font-mono-tag text-emerald-300">SPACE</span>.
             </p>
           </div>
           <div class="flex flex-wrap items-center gap-2.5">
@@ -699,6 +699,62 @@
         <div class="space-y-2">
           <div class="font-mono-tag text-xs uppercase tracking-wider text-emerald-400">Core Skills</div>
           <p class="text-xs sm:text-sm text-stone-300">Unreal Engine 5 &bull; Unity &bull; Blueprints &bull; C++ &bull; Level Greyboxing &bull; Combat Systems &bull; Vertical-Slice GDDs &bull; Cross-Functional Leadership (Up to 25) &bull; UE5 Sequencer &bull; Original BGM</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Secret Director Gift & Team Tribute Modal -->
+  <div id="vault-modal" class="hidden fixed inset-0 z-[75] flex items-center justify-center p-4 bg-black/85 backdrop-blur-md" role="dialog" aria-modal="true" aria-labelledby="vault-title">
+    <div class="relative w-full max-w-xl rounded-2xl bg-frontier-950 border border-emerald-400/50 shadow-2xl overflow-hidden">
+      <div class="px-6 py-4 border-b border-emerald-500/25 bg-frontier-900 flex items-center justify-between gap-4">
+        <div>
+          <div class="font-mono-tag text-[11px] uppercase tracking-widest text-emerald-300">Secret Director Gift Unlocked // 3/3 Relics</div>
+          <h3 id="vault-title" class="font-display text-xl sm:text-2xl font-bold text-white mt-0.5">To Every Team Behind the Worlds</h3>
+        </div>
+        <button id="btn-close-vault" type="button" aria-label="Close tribute" class="p-2 rounded-lg bg-frontier-800 border border-emerald-500/30 text-stone-200 hover:text-white hover:border-emerald-400">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="p-6 space-y-5">
+        <div class="flex items-center justify-between gap-3 px-4 py-3 rounded-xl bg-emerald-500/15 border border-emerald-400/40">
+          <div>
+            <div class="font-mono-tag text-xs font-bold text-emerald-300 uppercase tracking-wider">Achievement Unlocked: Full Archive Clear</div>
+            <div class="text-xs text-stone-300 mt-0.5">Thank you to every artist, programmer, designer &amp; QA teammate who shipped vertical slices with me.</div>
+          </div>
+          <span class="shrink-0 px-3 py-1.5 rounded-lg bg-emerald-400 text-slate-950 font-mono-tag text-xs font-extrabold">+500 Bonus XP</span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3 text-xs">
+          <div class="p-3 rounded-xl bg-frontier-900 border border-emerald-500/25">
+            <div class="font-semibold text-white">Mass Up Studios (US)</div>
+            <div class="font-mono-tag text-emerald-300 mt-0.5">20 Devs &bull; Wrestling Game</div>
+          </div>
+          <div class="p-3 rounded-xl bg-frontier-900 border border-emerald-500/25">
+            <div class="font-semibold text-white">Japanese Indie Studio</div>
+            <div class="font-mono-tag text-emerald-300 mt-0.5">25 Devs &bull; REQUIEM (Funded)</div>
+          </div>
+          <div class="p-3 rounded-xl bg-frontier-900 border border-emerald-500/25">
+            <div class="font-semibold text-white">Indian Dev Team</div>
+            <div class="font-mono-tag text-emerald-300 mt-0.5">15 Devs &bull; ORVUS (Funded)</div>
+          </div>
+          <div class="p-3 rounded-xl bg-frontier-900 border border-emerald-500/25">
+            <div class="font-semibold text-white">Australian Team</div>
+            <div class="font-mono-tag text-emerald-300 mt-0.5">5 Devs &bull; ASHENFALL</div>
+          </div>
+        </div>
+
+        <p class="text-xs sm:text-sm text-stone-300 leading-relaxed">
+          From late-night combat tuning and GDD sprints to getting funded builds across the line—this portfolio exists because of the people who built alongside me across four time zones.
+        </p>
+
+        <div class="flex flex-wrap items-center justify-end gap-3 pt-2">
+          <a href="mailto:piyush.dev7777@gmail.com?subject=Archive%20Cleared%20-%20Hello%20Piyush!" class="px-4 py-2 rounded-lg bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-semibold text-xs transition-colors">
+            Say Hi to Piyush
+          </a>
+          <button id="btn-vault-continue" type="button" class="px-4 py-2 rounded-lg bg-frontier-800 hover:bg-frontier-700 border border-emerald-500/30 text-stone-100 font-semibold text-xs transition-colors">
+            Keep Exploring
+          </button>
         </div>
       </div>
     </div>
@@ -1365,9 +1421,9 @@
         let roomScore = 0;
 
         const relics = [
-          { id: 'r1', label: 'GDD', nx: 0.30, ny: 0.50, collected: false },
-          { id: 'r2', label: 'UE5', nx: 0.50, ny: 0.35, collected: false },
-          { id: 'r3', label: 'C++', nx: 0.70, ny: 0.50, collected: false }
+          { id: 'r1', label: 'GAME DIRECTION', nx: 0.28, ny: 0.50, collected: false },
+          { id: 'r2', label: 'NARRATION', nx: 0.50, ny: 0.34, collected: false },
+          { id: 'r3', label: 'VERTICAL SLICE', nx: 0.72, ny: 0.50, collected: false }
         ];
 
         const portals = [
@@ -1530,8 +1586,25 @@
               const relicHud = document.getElementById('hud-relics');
               if (relicHud) relicHud.textContent = 'RELICS: ' + collectedCount + '/' + relics.length;
               if (collectedCount === relics.length) {
-                showToast('All 5 Director Skill Relics Collected!');
+                roomScore += 500;
+                if (scoreEl) scoreEl.textContent = 'SCORE: ' + roomScore;
+                floatingTexts.push({ x: r.nx * width, y: r.ny * height - 24, text: '+500 TEAM GIFT!', life: 1.4 });
+                for (let p = 0; p < 18; p++) {
+                  const ang = (Math.PI * 2 * p) / 18;
+                  particles.push({
+                    x: r.nx * width + Math.cos(ang) * 14,
+                    y: r.ny * height + Math.sin(ang) * 14,
+                    radius: 3.5,
+                    color: p % 2 === 0 ? '#34D399' : '#10B981',
+                    life: 1.1
+                  });
+                }
+                [523.25, 659.25, 783.99, 1046.5].forEach(function (freq, idx) {
+                  setTimeout(function () { playTone(freq, 0.16, 'triangle'); }, idx * 85);
+                });
+                showToast('All 3 Relics Collected! +500 Bonus XP — Secret Gift Unlocked!');
                 markDiscovered('all-relics');
+                setTimeout(openVaultModal, 350);
               }
             }
           }
@@ -1756,6 +1829,17 @@
         if (rm) rm.classList.add('hidden');
       }
 
+      function openVaultModal() {
+        const vm = document.getElementById('vault-modal');
+        if (vm) vm.classList.remove('hidden');
+        if (window.lucide) window.lucide.createIcons();
+      }
+
+      function closeVaultModal() {
+        const vm = document.getElementById('vault-modal');
+        if (vm) vm.classList.add('hidden');
+      }
+
       document.addEventListener('DOMContentLoaded', function () {
         renderDirectionProjects();
         renderDesignTab();
@@ -1840,8 +1924,20 @@
           window.print();
         });
 
+        const btnCloseVault = document.getElementById('btn-close-vault');
+        const btnVaultContinue = document.getElementById('btn-vault-continue');
+        const vaultModalEl = document.getElementById('vault-modal');
+        if (btnCloseVault) btnCloseVault.addEventListener('click', closeVaultModal);
+        if (btnVaultContinue) btnVaultContinue.addEventListener('click', closeVaultModal);
+        if (vaultModalEl) {
+          vaultModalEl.addEventListener('click', function (e) {
+            if (e.target.id === 'vault-modal') closeVaultModal();
+          });
+        }
+
         document.addEventListener('keydown', function (e) {
           if (e.key === 'Escape') {
+            closeVaultModal();
             closeLightbox();
             closeResumeModal();
             closeModal();
