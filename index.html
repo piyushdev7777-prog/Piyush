@@ -8,6 +8,12 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="hidden fixed bottom-6 right-6 z-[80] px-4 py-3 rounded-xl bg-frontier-900 border border-emerald-400/50 text-sm text-white shadow-2xl">
+    <div id="toast-message" class="font-mono-tag text-xs text-emerald-300"></div>
+  </div>
+
   <script>
     tailwind.config = {
       darkMode: 'class',
@@ -51,6 +57,31 @@
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
     }
+    .director-reticle {
+      position: relative;
+    }
+    .director-reticle::before,
+    .director-reticle::after {
+      content: '';
+      position: absolute;
+      width: 12px;
+      height: 12px;
+      border-color: rgba(52, 211, 153, 0.55);
+      pointer-events: none;
+      z-index: 25;
+    }
+    .director-reticle::before {
+      top: 8px;
+      left: 8px;
+      border-top: 2px solid rgba(52, 211, 153, 0.55);
+      border-left: 2px solid rgba(52, 211, 153, 0.55);
+    }
+    .director-reticle::after {
+      bottom: 8px;
+      right: 8px;
+      border-bottom: 2px solid rgba(52, 211, 153, 0.55);
+      border-right: 2px solid rgba(52, 211, 153, 0.55);
+    }
     .frontier-grid {
       background-image:
         radial-gradient(circle at 18% 0%, rgba(16, 185, 129, 0.24), transparent 52%),
@@ -65,7 +96,7 @@
 <body class="bg-frontier-950 text-stone-100 antialiased selection:bg-emerald-500/30 selection:text-teal-100">
 
   <!-- Top Outlaw-Director HUD Navbar -->
-  <header class="sticky top-0 z-40 border-b border-emerald-500/25 bg-frontier-950/90 glass-bar">
+  <header class="sticky top-0 z-40 border-b border-emerald-500/25 bg-frontier-950/95 glass-bar">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
       <a href="#top" class="flex items-center gap-3 shrink-0">
         <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-emerald-300 via-emerald-500 to-teal-700 text-slate-950 font-display font-extrabold text-sm flex items-center justify-center shadow-lg shadow-emerald-950/70 border border-emerald-300/60">
@@ -73,32 +104,37 @@
         </div>
         <div class="leading-tight">
           <div class="font-display font-bold text-sm text-white tracking-wider">PIYUSH SINGH</div>
-          <div class="font-mono-tag text-[10px] uppercase tracking-widest text-emerald-300">Game Director</div>
+          <div class="font-mono-tag text-[10px] uppercase tracking-widest text-emerald-300">Game Director &bull; Game Designer</div>
         </div>
       </a>
 
-      <nav class="hidden lg:flex items-center gap-5 whitespace-nowrap text-xs xl:text-sm font-medium text-stone-300">
-        <a href="#top" class="hover:text-emerald-400 transition-colors">Overview</a>
-        <a href="#playable-hub" class="hover:text-emerald-400 transition-colors">Play Hub</a>
-        <a href="#direction" class="hover:text-emerald-400 transition-colors">Direction &amp; Teams</a>
-        <a href="#personal-lab" class="hover:text-emerald-400 transition-colors">Personal Game Design</a>
-        <a href="#experience" class="hover:text-emerald-400 transition-colors">Career &amp; Skills</a>
-        <a href="#contact" class="hover:text-emerald-400 transition-colors">Contact</a>
+      <nav class="hidden xl:flex items-center gap-3.5 whitespace-nowrap text-xs font-medium text-stone-300">
+        <button type="button" data-main-tab="design" class="nav-tab-link hover:text-emerald-300 transition-colors">Game Design</button>
+        <button type="button" data-main-tab="direction" class="nav-tab-link hover:text-emerald-300 transition-colors">Direction &amp; Teams</button>
+        <button type="button" data-main-tab="cinematics" class="nav-tab-link hover:text-emerald-300 transition-colors">Cinematics &amp; Audio</button>
+        <button type="button" data-main-tab="experience" class="nav-tab-link hover:text-emerald-300 transition-colors">Experience &amp; Skills</button>
+        <a href="#playable-hub" class="hover:text-emerald-300 transition-colors">2D Room</a>
+        <a href="#contact" class="hover:text-emerald-300 transition-colors">Contact</a>
       </nav>
 
       <div class="flex items-center gap-2 shrink-0">
-        <div class="hidden xl:flex items-center gap-2 px-3 py-1 rounded-lg bg-frontier-900 border border-stone-800">
-          <span class="font-mono-tag text-[10px] text-emerald-300 font-semibold">BLADE XP</span>
-          <div class="w-16 h-1.5 rounded-full bg-frontier-800 overflow-hidden">
-            <div id="xp-bar" class="h-full bg-gradient-to-r from-emerald-400 to-emerald-300 transition-all duration-300" style="width: 0%;"></div>
+        <div class="hidden 2xl:flex items-center gap-2 px-3 py-1 rounded-lg bg-frontier-900 border border-stone-800">
+          <span class="font-mono-tag text-[10px] text-emerald-300 font-semibold">EXPLORED</span>
+          <div class="w-14 h-1.5 rounded-full bg-frontier-800 overflow-hidden">
+            <div id="xp-bar" class="h-full bg-gradient-to-r from-emerald-500 to-emerald-300 transition-all duration-300" style="width: 0%;"></div>
           </div>
           <span id="xp-label" class="font-mono-tag text-[10px] text-stone-300">0/7</span>
         </div>
 
-        <button id="btn-sound-toggle" type="button" title="Toggle Game SFX" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-stone-800 bg-frontier-900 text-xs font-mono-tag text-stone-300 hover:border-emerald-400/50 transition-colors">
+        <button id="btn-sound-toggle" type="button" title="Toggle UI SFX" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-stone-800 bg-frontier-900 text-xs font-mono-tag text-stone-300 hover:border-emerald-400/50 transition-colors">
           <i id="icon-sound-on" data-lucide="volume-2" class="w-3.5 h-3.5 text-emerald-400"></i>
           <i id="icon-sound-off" data-lucide="volume-x" class="w-3.5 h-3.5 hidden text-stone-500"></i>
           <span id="sound-label" class="hidden sm:inline">SFX</span>
+        </button>
+
+        <button id="btn-open-resume" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-frontier-800 text-emerald-300 hover:bg-emerald-500/20 transition-colors border border-emerald-500/35">
+          <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">Resume</span>
         </button>
 
         <a href="https://in.linkedin.com/in/piyush-singh-6a1ab4325" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-950 hover:bg-white transition-colors border border-emerald-300/40">
@@ -106,118 +142,147 @@
           <span class="hidden sm:inline">LinkedIn</span>
         </a>
 
-        <button id="btn-mobile-menu" type="button" aria-label="Open menu" class="lg:hidden p-2 rounded-lg border border-stone-800 bg-frontier-900 text-stone-300">
+        <button id="btn-mobile-menu" type="button" aria-label="Open menu" class="xl:hidden p-2 rounded-lg border border-stone-800 bg-frontier-900 text-stone-300">
           <i data-lucide="menu" class="w-4 h-4"></i>
         </button>
       </div>
     </div>
 
-    <div id="mobile-menu" class="hidden lg:hidden border-t border-stone-800 bg-frontier-900 px-4 py-3 space-y-1">
-      <a href="#top" class="mobile-nav-link block px-3 py-2 rounded-lg text-sm font-medium text-stone-200 hover:bg-frontier-800">Overview</a>
-      <a href="#playable-hub" class="mobile-nav-link block px-3 py-2 rounded-lg text-sm font-medium text-stone-200 hover:bg-frontier-800">Play Hub</a>
-      <a href="#direction" class="mobile-nav-link block px-3 py-2 rounded-lg text-sm font-medium text-stone-200 hover:bg-frontier-800">Direction &amp; Teams</a>
-      <a href="#personal-lab" class="mobile-nav-link block px-3 py-2 rounded-lg text-sm font-medium text-stone-200 hover:bg-frontier-800">Personal Game Design</a>
-      <a href="#experience" class="mobile-nav-link block px-3 py-2 rounded-lg text-sm font-medium text-stone-200 hover:bg-frontier-800">Career &amp; Skills</a>
+    <div id="mobile-menu" class="hidden xl:hidden border-t border-stone-800 bg-frontier-900 px-4 py-3 space-y-1">
+      <button type="button" data-main-tab="design" class="mobile-nav-link nav-tab-link w-full text-left block px-3 py-2 rounded-lg text-sm font-medium text-stone-200 hover:bg-frontier-800">Game Design &amp; Blockouts (8)</button>
+      <button type="button" data-main-tab="direction" class="mobile-nav-link nav-tab-link w-full text-left block px-3 py-2 rounded-lg text-sm font-medium text-stone-200 hover:bg-frontier-800">Direction &amp; Teams (4)</button>
+      <button type="button" data-main-tab="cinematics" class="mobile-nav-link nav-tab-link w-full text-left block px-3 py-2 rounded-lg text-sm font-medium text-stone-200 hover:bg-frontier-800">Cinematics &amp; Audio (3)</button>
+      <button type="button" data-main-tab="experience" class="mobile-nav-link nav-tab-link w-full text-left block px-3 py-2 rounded-lg text-sm font-medium text-stone-200 hover:bg-frontier-800">Experience &amp; Skills</button>
+      <a href="#playable-hub" class="mobile-nav-link block px-3 py-2 rounded-lg text-sm font-medium text-stone-200 hover:bg-frontier-800">2D Director Room</a>
       <a href="#contact" class="mobile-nav-link block px-3 py-2 rounded-lg text-sm font-medium text-stone-200 hover:bg-frontier-800">Contact</a>
     </div>
   </header>
 
   <main id="top">
-    <!-- Hero Section (RDR2-Inspired Pitch Black, Crimson & Burnished Gold) -->
-    <section class="relative overflow-hidden frontier-grid border-b border-emerald-500/20 py-14 sm:py-20">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid lg:grid-cols-12 gap-10 items-center">
-        <div class="lg:col-span-7 space-y-6">
+    <!-- Hero Section -->
+    <section class="relative overflow-hidden frontier-grid border-b border-emerald-500/20 py-10 sm:py-14">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid lg:grid-cols-12 gap-8 items-center">
+        <div class="lg:col-span-7 space-y-5">
           <div class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-400/30 text-emerald-300 font-mono-tag text-xs">
             <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
             <span>Game Director @ Mass Up Studios &bull; Game &amp; Level Designer</span>
           </div>
 
-          <div class="space-y-2">
-            <h1 class="font-display text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-wide text-white leading-[1.08]">
+          <div class="space-y-1.5">
+            <h1 class="font-display text-4xl sm:text-5xl font-extrabold tracking-wide text-white leading-[1.08]">
               PIYUSH SINGH
             </h1>
-            <p class="font-display text-lg sm:text-xl font-semibold tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-emerald-200 via-emerald-400 to-emerald-300">
+            <p class="font-display text-base sm:text-lg font-semibold tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-emerald-200 via-emerald-400 to-emerald-300">
               GAME DIRECTOR &bull; GAME DESIGNER &bull; LEVEL DESIGNER
             </p>
           </div>
 
           <p class="text-sm sm:text-base text-stone-300 leading-relaxed max-w-2xl">
-            Crafting meaningful player experiences by bridging creative direction, structured GDD &amp; vertical-slice planning, and hands-on Unreal Engine 5 &amp; Unity level design. Experienced leading Indian, Japanese, and Australian development teams from concept to funded milestones.
+            Hands-on UE5 &amp; Unity level designer and systems-driven Game Director. Led cross-functional teams up to <strong class="text-white">25 developers</strong> across India, Japan, Australia, and the United States from GDD &amp; blockout to funded vertical slices.
           </p>
 
-          <div class="flex flex-wrap items-center gap-3 pt-1">
-            <a href="#playable-hub" class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-emerald-400 text-slate-950 font-extrabold font-display font-extrabold text-xs sm:text-sm tracking-wider hover:bg-emerald-300 transition-colors shadow-lg shadow-emerald-950/70 border border-slate-100/30">
-              <i data-lucide="crosshair" class="w-4 h-4"></i>
-              <span>ENTER PLAYABLE HUB</span>
-            </a>
-            <a href="#direction" class="inline-flex items-center gap-2 px-4 py-3 rounded-xl bg-frontier-900 border border-stone-700 text-stone-100 font-semibold text-sm hover:border-emerald-400/50 transition-colors">
-              <span>Team Campaigns (4)</span>
-            </a>
-            <a href="#personal-lab" class="inline-flex items-center gap-2 px-4 py-3 rounded-xl bg-frontier-900 border border-stone-700 text-stone-100 font-semibold text-sm hover:border-emerald-400/50 transition-colors">
-              <span>Personal Game Design (11)</span>
-            </a>
+          <div class="flex flex-wrap items-center gap-2.5 pt-1">
+            <button type="button" data-main-tab="direction" class="nav-tab-link inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-400 text-slate-950 font-display font-extrabold text-xs sm:text-sm tracking-wider hover:bg-emerald-300 transition-colors shadow-lg shadow-emerald-950/70">
+              <i data-lucide="compass" class="w-4 h-4"></i>
+              <span>DIRECTED PROJECTS (4)</span>
+            </button>
+            <button type="button" data-main-tab="design" class="nav-tab-link inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-frontier-900 border border-emerald-500/30 text-stone-100 font-semibold text-xs sm:text-sm hover:border-emerald-400/60 transition-colors">
+              <i data-lucide="layers" class="w-4 h-4 text-emerald-400"></i>
+              <span>Personal Game Design (8)</span>
+            </button>
+            <button id="btn-hero-resume" type="button" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-frontier-900 border border-stone-700 text-stone-100 font-semibold text-xs sm:text-sm hover:border-emerald-400/60 transition-colors">
+              <i data-lucide="file-text" class="w-4 h-4 text-emerald-400"></i>
+              <span>View Resume</span>
+            </button>
           </div>
 
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-2">
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1">
+            <div class="p-3 rounded-xl bg-frontier-900/90 border border-emerald-500/25">
+              <div class="font-display text-xl font-bold text-white">25</div>
+              <div class="font-mono-tag text-[10px] uppercase tracking-wider text-emerald-400">Largest Team (Requiem)</div>
+            </div>
             <div class="p-3 rounded-xl bg-frontier-900/90 border border-emerald-500/20">
               <div class="font-display text-xl font-bold text-white">04</div>
-              <div class="font-mono-tag text-[10px] uppercase tracking-wider text-emerald-400">Directed Titles</div>
+              <div class="font-mono-tag text-[10px] uppercase tracking-wider text-emerald-400">Team Titles Directed</div>
             </div>
             <div class="p-3 rounded-xl bg-frontier-900/90 border border-emerald-500/20">
-              <div class="font-display text-xl font-bold text-white">02</div>
-              <div class="font-mono-tag text-[10px] uppercase tracking-wider text-emerald-400">Funded Vertical Slices</div>
-            </div>
-            <div class="p-3 rounded-xl bg-frontier-900/90 border border-emerald-500/20">
-              <div class="font-display text-xl font-bold text-white">03</div>
-              <div class="font-mono-tag text-[10px] uppercase tracking-wider text-emerald-400">Global Teams Led</div>
+              <div class="font-display text-xl font-bold text-white">05</div>
+              <div class="font-mono-tag text-[10px] uppercase tracking-wider text-emerald-400">Playable Blockouts</div>
             </div>
             <div class="p-3 rounded-xl bg-frontier-900/90 border border-emerald-500/20">
               <div class="font-display text-xl font-bold text-white">UE5 / Unity</div>
-              <div class="font-mono-tag text-[10px] uppercase tracking-wider text-emerald-400">Full-Cycle Craft</div>
+              <div class="font-mono-tag text-[10px] uppercase tracking-wider text-emerald-400">C++ &bull; Blueprints</div>
+            </div>
+          </div>
+          <!-- Interactive Game Mode & Sound Cue Bar -->
+          <div class="p-3.5 rounded-xl bg-frontier-900/95 border border-emerald-500/25 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <div class="w-9 h-9 rounded-lg bg-emerald-500/15 border border-emerald-400/35 flex items-center justify-center shrink-0">
+                <i data-lucide="gamepad-2" class="w-4 h-4 text-emerald-300"></i>
+              </div>
+              <div>
+                <div class="font-mono-tag text-[11px] uppercase tracking-wider text-emerald-300 font-semibold">Interactive 2D Archive + Game SFX</div>
+                <div class="text-xs text-stone-400">Play the 2D Director Hub or test tactile UI game audio</div>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="btn-test-sfx" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-frontier-800 border border-emerald-500/30 text-xs font-mono-tag text-emerald-300 hover:bg-emerald-500/20 transition-colors">
+                <i data-lucide="audio-waveform" class="w-3.5 h-3.5"></i>
+                <span>Play SFX</span>
+              </button>
+              <a href="#playable-hub" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-emerald-400 text-slate-950 font-bold text-xs hover:bg-emerald-300 transition-colors">
+                <i data-lucide="crosshair" class="w-3.5 h-3.5"></i>
+                <span>Enter 2D Room</span>
+              </a>
             </div>
           </div>
         </div>
 
-        <!-- Featured Demo Reel Video Card -->
+        <!-- Click-to-Play Demo Reel Card (Shows Thumbnail + Plays Inline) -->
         <div class="lg:col-span-5">
-          <a href="https://www.youtube.com/watch?v=oJ5vj8mfLoY" target="_blank" rel="noopener noreferrer" class="group block rounded-2xl bg-frontier-900 border border-emerald-500/25 overflow-hidden hover:border-emerald-400/60 transition-all shadow-2xl">
-            <div class="relative h-56 sm:h-64 bg-gradient-to-br from-frontier-950 via-emerald-950/35 to-emerald-950/40 frontier-grid overflow-hidden">
-              <img src="https://img.youtube.com/vi/oJ5vj8mfLoY/hqdefault.jpg" alt="Piyush Singh Demo Reel" onerror="this.style.display='none'" class="relative z-10 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 opacity-90" />
-              <div class="absolute inset-0 z-20 bg-gradient-to-t from-frontier-950 via-frontier-950/20 to-transparent"></div>
-              <div class="absolute inset-0 z-30 flex items-center justify-center">
-                <div class="w-14 h-14 rounded-full bg-red-600/90 text-white flex items-center justify-center shadow-xl border border-emerald-300/40 group-hover:scale-110 transition-transform">
-                  <i data-lucide="play" class="w-6 h-6 ml-0.5"></i>
-                </div>
+          <div class="director-reticle rounded-2xl bg-frontier-900 border border-emerald-500/30 overflow-hidden shadow-2xl">
+            <div id="hero-reel-stage" class="relative aspect-video bg-gradient-to-br from-frontier-950 via-emerald-950/60 to-frontier-900 frontier-grid overflow-hidden group cursor-pointer" data-vid="oJ5vj8mfLoY">
+              <img src="https://img.youtube.com/vi/oJ5vj8mfLoY/hqdefault.jpg" alt="Piyush Singh Demo Reel Thumbnail" onerror="this.style.opacity='0'" class="w-full h-full object-cover opacity-90 group-hover:scale-105 transition-transform duration-500" />
+              <div class="absolute inset-0 bg-gradient-to-t from-frontier-950/90 via-frontier-950/30 to-transparent"></div>
+              <div class="absolute top-3 left-3 px-2.5 py-1 rounded-md bg-frontier-950/90 border border-emerald-400/35 font-mono-tag text-[10px] text-emerald-300 uppercase tracking-wider">
+                Featured Demo Reel
               </div>
-              <div class="absolute top-3 left-3 z-30 px-2.5 py-1 rounded-md bg-frontier-950/90 border border-emerald-400/40 font-mono-tag text-[11px] text-emerald-300">
-                FEATURED REEL
+              <div class="absolute inset-0 flex flex-col items-center justify-center gap-2">
+                <span class="w-14 h-14 rounded-full bg-emerald-400 text-slate-950 flex items-center justify-center shadow-xl shadow-emerald-950/80 border-2 border-emerald-200/70 group-hover:scale-110 transition-transform">
+                  <i data-lucide="play" class="w-6 h-6 fill-slate-950 ml-0.5"></i>
+                </span>
+                <span class="px-3 py-1 rounded-full bg-frontier-950/90 border border-emerald-400/30 font-mono-tag text-[11px] text-white">Click to Play Reel</span>
               </div>
             </div>
-            <div class="p-5 flex items-center justify-between gap-4">
+            <div class="p-4 flex items-center justify-between gap-3 border-t border-emerald-500/20">
               <div>
-                <h2 class="font-display text-lg font-bold text-white group-hover:text-emerald-400 transition-colors">DEMO REEL — Piyush Singh</h2>
-                <p class="text-xs text-stone-400 mt-0.5">Level design, player flow &amp; UE5 gameplay spaces</p>
+                <h2 class="font-display text-base font-bold text-white">DEMO REEL — Piyush Singh</h2>
+                <p class="text-xs text-stone-400">Level design, player flow &amp; UE5 gameplay spaces</p>
               </div>
-              <i data-lucide="external-link" class="w-4 h-4 text-stone-400 group-hover:text-emerald-400 shrink-0"></i>
+              <a href="https://www.youtube.com/watch?v=oJ5vj8mfLoY" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-frontier-800 border border-emerald-500/30 text-xs font-mono-tag text-emerald-300 hover:bg-emerald-500/20 transition-colors shrink-0">
+                <span>YouTube</span>
+                <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+              </a>
             </div>
-          </a>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- Playable 2D Frontier / Outlaw Hub -->
-    <section id="playable-hub" class="border-b border-stone-800/80 py-12 bg-frontier-950">
+    <!-- Compact Interactive 2D Director Room (Always Visible) -->
+<!-- Playable 2D Frontier / Outlaw Hub -->
+    <section id="playable-hub" class="border-b border-emerald-500/20 py-8 bg-frontier-950">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-5">
         <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
           <div>
-            <div class="font-mono-tag text-xs uppercase tracking-widest text-emerald-300">Shadow Archive // Interactive Map</div>
-            <h2 class="font-display text-2xl sm:text-3xl font-bold text-white mt-1">Explore the Director's Archive</h2>
+            <div class="font-mono-tag text-xs uppercase tracking-widest text-emerald-300">Optional Bonus Mode // 2D Portfolio Map</div>
+            <h2 class="font-display text-2xl sm:text-3xl font-bold text-white mt-1">Director's Archive Room</h2>
             <p class="text-xs sm:text-sm text-stone-400 mt-1">
-              Use <span class="font-mono-tag text-emerald-300">WASD / Arrows</span> + <span class="font-mono-tag text-fuchsia-300">SPACE</span> (Dash) to collect skill relics &amp; reach beacons—or click any beacon directly.
+              Walk to <strong class="text-white">Stat Terminals</strong> (Teams: 4, Largest: 25, Solo: 11) &amp; <strong class="text-white">Project Beacons</strong> using <span class="font-mono-tag text-emerald-300">WASD / Arrows / D-Pad</span> + <span class="font-mono-tag text-emerald-300">SPACE</span> (Dash).
             </p>
           </div>
           <div class="flex items-center gap-3">
-            <span id="hud-relics" class="px-2.5 py-1 rounded-md bg-emerald-500/15 border border-emerald-400/30 font-mono-tag text-xs text-emerald-200">RELICS: 0/5</span>
+            <span id="hud-relics" class="px-2.5 py-1 rounded-md bg-emerald-500/15 border border-emerald-400/30 font-mono-tag text-xs text-emerald-200">RELICS: 0/4</span>
             <span id="hud-nearby" class="font-mono-tag text-xs text-emerald-300">Move to a beacon or click one</span>
           </div>
         </div>
@@ -265,161 +330,211 @@
       </div>
     </section>
 
-    <!-- Part 1: Game Direction & Team Campaigns -->
-    <section id="direction" class="py-16 sm:py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
-      <div class="space-y-2">
-        <div class="inline-flex items-center gap-2 font-mono-tag text-xs uppercase tracking-widest text-emerald-400">
-          <i data-lucide="compass" class="w-3.5 h-3.5"></i>
-          <span class="text-emerald-300">Part 01 // Studio &amp; Team Collaborations</span>
+
+
+    <!-- Primary Workspace Tabs (Directed First -> Personal -> All) -->
+    <section id="workspace-nav" class="sticky top-16 z-30 border-b border-emerald-500/20 bg-frontier-950/95 glass-bar">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex items-center gap-2 overflow-x-auto no-scrollbar">
+        <button type="button" data-main-tab="all" class="main-tab-btn shrink-0 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-400 text-slate-950 transition-colors">
+          All Work (Directed First)
+        </button>
+        <button type="button" data-main-tab="direction" class="main-tab-btn shrink-0 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-frontier-900 text-stone-300 border border-stone-800 hover:border-emerald-400/50 transition-colors">
+          Direction &amp; Teams (4)
+        </button>
+        <button type="button" data-main-tab="design" class="main-tab-btn shrink-0 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-frontier-900 text-stone-300 border border-stone-800 hover:border-emerald-400/50 transition-colors">
+          Personal Game Design (8)
+        </button>
+        <button type="button" data-main-tab="cinematics" class="main-tab-btn shrink-0 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-frontier-900 text-stone-300 border border-stone-800 hover:border-emerald-400/50 transition-colors">
+          Cinematics &amp; Audio (3)
+        </button>
+        <button type="button" data-main-tab="experience" class="main-tab-btn shrink-0 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-frontier-900 text-stone-300 border border-stone-800 hover:border-emerald-400/50 transition-colors">
+          Experience &amp; Skills
+        </button>
+      </div>
+    </section>
+
+    <!-- TAB 2: Direction & Team Projects -->
+    <section id="panel-direction" class="main-panel hidden py-12 sm:py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div class="space-y-1.5">
+          <div class="font-mono-tag text-xs uppercase tracking-widest text-emerald-400">Studio &amp; Cross-Functional Leadership</div>
+          <h2 class="font-display text-3xl sm:text-4xl font-bold text-white">Game Direction &amp; Team Campaigns</h2>
+          <p class="text-sm text-stone-300 max-w-2xl">
+            Directed teams from <strong class="text-white">5 to 25 developers</strong> across India, Japan, Australia, and the United States. Concept key art is clearly marked separately from my original hand-drawn GDDs, sketches, and 3D blockouts.
+          </p>
         </div>
-        <h2 class="font-display text-3xl sm:text-4xl font-bold text-white">Game Direction &amp; Team Projects</h2>
-        <p class="text-sm sm:text-base text-stone-400 max-w-2xl">
-          Click anywhere on any card to open its full GDD dossier, vertical-slice flow, and spatial level blueprint.
-        </p>
+        <div class="px-3.5 py-2 rounded-xl bg-frontier-900 border border-emerald-500/30 font-mono-tag text-xs text-emerald-300 shrink-0">
+          Largest Team Led: 25 (REQUIEM)
+        </div>
       </div>
 
-      <div class="grid md:grid-cols-3 gap-4">
-        <div class="p-4 rounded-xl bg-frontier-900 border border-emerald-500/20 space-y-1">
-          <div class="font-mono-tag text-[11px] text-emerald-400 uppercase tracking-wider">01 // Creative Vision &amp; Pillars</div>
-          <p class="text-xs text-stone-300 leading-relaxed">Translating raw concepts into cohesive combat loops, player fantasy, and milestone-ready vertical slices.</p>
-        </div>
-        <div class="p-4 rounded-xl bg-frontier-900 border border-emerald-500/20 space-y-1">
-          <div class="font-mono-tag text-[11px] text-emerald-400 uppercase tracking-wider">02 // Cross-Cultural Leadership</div>
-          <p class="text-xs text-stone-300 leading-relaxed">Directing engineering, art, and design teams across India, Japan, and Australia from pre-production to funding.</p>
-        </div>
-        <div class="p-4 rounded-xl bg-frontier-900 border border-emerald-500/20 space-y-1">
-          <div class="font-mono-tag text-[11px] text-emerald-400 uppercase tracking-wider">03 // Hands-On Spatial Craft</div>
-          <p class="text-xs text-stone-300 leading-relaxed">Backing high-level direction with real UE5 &amp; Unity greyboxing, top-down level maps, and complete GDD blueprints.</p>
-        </div>
-      </div>
-
-      <div id="direction-grid" class="grid md:grid-cols-2 gap-6 lg:gap-8">
+      <div id="direction-grid" class="grid md:grid-cols-2 gap-6">
         <!-- Rendered by JS -->
       </div>
     </section>
 
-    <!-- Part 2: Personal Game Design -->
-    <section id="personal-lab" class="py-16 sm:py-20 bg-frontier-900/60 border-y border-stone-800/80">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
-        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
-          <div class="space-y-2">
-            <div class="inline-flex items-center gap-2 font-mono-tag text-xs uppercase tracking-widest text-emerald-400">
-              <i data-lucide="layers" class="w-3.5 h-3.5"></i>
-              <span class="text-emerald-300">Part 02 // Independent &amp; Engine Craft</span>
-            </div>
-            <h2 class="font-display text-3xl sm:text-4xl font-bold text-white">Personal Game Design</h2>
-            <p class="text-sm sm:text-base text-stone-400 max-w-2xl">
-              Click any card to inspect its level map blueprint &amp; design notes, or press Play to watch the gameplay/cinematic video.
-            </p>
-          </div>
-
-          <div id="lab-tabs" class="flex flex-wrap gap-2">
-            <button type="button" data-tab="all" class="lab-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-400 text-slate-950 font-extrabold transition-colors">
-              All Work (11)
-            </button>
-            <button type="button" data-tab="levels" class="lab-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-frontier-800 text-stone-300 border border-stone-700 hover:border-emerald-400/50 transition-colors">
-              Level Design (5)
-            </button>
-            <button type="button" data-tab="cinematics" class="lab-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-frontier-800 text-stone-300 border border-stone-700 hover:border-emerald-400/50 transition-colors">
-              Cinematics &amp; Audio (3)
-            </button>
-            <button type="button" data-tab="breakdowns" class="lab-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-frontier-800 text-stone-300 border border-stone-700 hover:border-emerald-400/50 transition-colors">
-              AAA Breakdowns (3)
-            </button>
-          </div>
+    <!-- TAB 1: Game Design & Blockouts (Default View) -->
+    <section id="panel-design" class="main-panel py-12 sm:py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+        <div class="space-y-1.5">
+          <div class="font-mono-tag text-xs uppercase tracking-widest text-emerald-400">Primary Craft // Solo Execution</div>
+          <h2 class="font-display text-3xl sm:text-4xl font-bold text-white">Game Design &amp; Level Blockouts</h2>
+          <p class="text-sm text-stone-300 max-w-2xl">
+            Playable Unreal Engine 5 &amp; Unity level blockouts, hand-drawn layout maps, and AAA systems breakdowns. Click any image to zoom full-screen or watch walkthroughs inline.
+          </p>
         </div>
 
         <div id="engine-filter-bar" class="flex flex-wrap items-center gap-2">
-          <span class="font-mono-tag text-xs text-stone-400 mr-1">Engine Filter:</span>
-          <button type="button" data-engine="all" class="engine-btn px-3 py-1 rounded-lg font-mono-tag text-xs bg-emerald-400 text-slate-950 font-extrabold font-bold">All Engines</button>
-          <button type="button" data-engine="UE5" class="engine-btn px-3 py-1 rounded-lg font-mono-tag text-xs bg-frontier-800 text-stone-300 border border-stone-700">Unreal Engine 5 (4)</button>
-          <button type="button" data-engine="Unity" class="engine-btn px-3 py-1 rounded-lg font-mono-tag text-xs bg-frontier-800 text-stone-300 border border-stone-700">Unity Engine (1)</button>
+          <span class="font-mono-tag text-xs text-stone-400 mr-1">Engine:</span>
+          <button type="button" data-engine="all" class="engine-btn px-3 py-1.5 rounded-lg font-mono-tag text-xs bg-emerald-400 text-slate-950 font-bold">All Levels (5)</button>
+          <button type="button" data-engine="UE5" class="engine-btn px-3 py-1.5 rounded-lg font-mono-tag text-xs bg-frontier-800 text-stone-300 border border-stone-700">UE5 (4)</button>
+          <button type="button" data-engine="Unity" class="engine-btn px-3 py-1.5 rounded-lg font-mono-tag text-xs bg-frontier-800 text-stone-300 border border-stone-700">Unity (1)</button>
         </div>
+      </div>
 
-        <div id="lab-grid" class="space-y-12">
-          <!-- Rendered by JS -->
-        </div>
+      <div id="design-grid" class="space-y-12">
+        <!-- Rendered by JS: 01 Level Design (5) + 02 AAA Breakdowns (3) -->
       </div>
     </section>
 
-    <!-- Career Log & Skill Tree -->
-    <section id="experience" class="py-16 sm:py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
-      <div class="space-y-2">
-        <div class="font-mono-tag text-xs uppercase tracking-widest text-emerald-400">Camp Ledger</div>
-        <h2 class="font-display text-3xl sm:text-4xl font-bold text-white">Work Experience &amp; Collaborations</h2>
+    <!-- TAB 3: Cinematics & Audio (Separated so it never dilutes Design) -->
+    <section id="panel-cinematics" class="main-panel hidden py-12 sm:py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+      <div class="space-y-1.5">
+        <div class="font-mono-tag text-xs uppercase tracking-widest text-emerald-400">UE5 Sequencer &amp; Original Scoring</div>
+        <h2 class="font-display text-3xl sm:text-4xl font-bold text-white">Cinematics &amp; Audio Direction</h2>
+        <p class="text-sm text-stone-300 max-w-2xl">
+          Dedicated showcase for real-time UE5 Sequencer camera choreography, pacing, and custom-composed BGM tracks.
+        </p>
       </div>
 
-      <div class="grid md:grid-cols-2 gap-6">
-        <article class="rounded-2xl bg-frontier-900 border border-stone-800 p-6 space-y-3">
-          <div class="flex items-center justify-between gap-2">
-            <span class="px-2.5 py-1 rounded-md font-mono-tag text-[11px] bg-emerald-500/10 text-emerald-400 border border-emerald-500/25">MAY 2026 – PRESENT</span>
-            <span class="font-mono-tag text-xs text-stone-500">Active Studio</span>
+      <div id="cinematics-grid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        <!-- Rendered by JS -->
+      </div>
+    </section>
+
+    <!-- TAB 4: Experience & Skills (Single-Column Chronological + Skill Chips) -->
+    <section id="panel-experience" class="main-panel hidden py-12 sm:py-16 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div class="space-y-1.5">
+          <div class="font-mono-tag text-xs uppercase tracking-widest text-emerald-400">Chronological Ledger</div>
+          <h2 class="font-display text-3xl sm:text-4xl font-bold text-white">Work Experience &amp; Team Scale</h2>
+        </div>
+        <button id="btn-exp-resume" type="button" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-400 text-slate-950 font-bold text-xs sm:text-sm hover:bg-emerald-300 transition-colors shrink-0">
+          <i data-lucide="file-text" class="w-4 h-4"></i>
+          <span>Open Printable Resume</span>
+        </button>
+      </div>
+
+      <!-- Single-Column Chronological Timeline (Newest First) -->
+      <div class="relative border-l-2 border-emerald-500/30 pl-6 sm:pl-8 space-y-6">
+        <article class="relative rounded-2xl bg-frontier-900 border border-emerald-500/30 p-6 space-y-3">
+          <span class="absolute -left-[33px] sm:-left-[41px] top-7 w-3.5 h-3.5 rounded-full bg-emerald-300 ring-4 ring-frontier-950"></span>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="px-2.5 py-1 rounded-md font-mono-tag text-[11px] bg-emerald-500/15 text-emerald-300 border border-emerald-400/35">CURRENT</span>
+            <span class="px-2.5 py-1 rounded-md font-mono-tag text-[11px] bg-frontier-800 text-emerald-300 border border-emerald-500/30">US-Based Team &bull; Active</span>
           </div>
-          <h3 class="font-display text-xl font-bold text-white">Mass Up Studios</h3>
-          <div class="text-sm font-semibold text-emerald-400">Game Director &amp; Game Designer</div>
-          <p class="text-sm text-stone-300 leading-relaxed">
-            Directing early-stage development across a competitive wrestling game and a science-fiction title, leading creative vision, game-design planning, and player experience.
-          </p>
+          <h3 class="font-display text-xl font-bold text-white">American Game Team — Game Director &amp; Game Designer</h3>
+          <ul class="space-y-1.5 text-sm text-stone-300 list-disc pl-5">
+            <li>Currently collaborating with a US-based development team on creative direction, core gameplay systems, and structured GDD planning.</li>
+            <li>Aligning design pillars and milestone deliverables across international production workflows.</li>
+          </ul>
+        </article>
+        <article class="relative rounded-2xl bg-frontier-900 border border-emerald-500/25 p-6 space-y-3">
+          <span class="absolute -left-[33px] sm:-left-[41px] top-7 w-3.5 h-3.5 rounded-full bg-emerald-400 ring-4 ring-frontier-950"></span>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="px-2.5 py-1 rounded-md font-mono-tag text-[11px] bg-emerald-500/15 text-emerald-300 border border-emerald-400/30">MAY 2026 – PRESENT</span>
+            <span class="px-2.5 py-1 rounded-md font-mono-tag text-[11px] bg-frontier-800 text-stone-200 border border-stone-700">Team Size: 20 &bull; Active Studio</span>
+          </div>
+          <h3 class="font-display text-xl font-bold text-white">Mass Up Studios — Game Director &amp; Game Designer</h3>
+          <ul class="space-y-1.5 text-sm text-stone-300 list-disc pl-5">
+            <li>Directed a <strong class="text-white">20-person team</strong> across early-stage production on an upcoming competitive wrestling title.</li>
+            <li>Authored core grappling, counter-window, and stamina-momentum system specifications to align animation and engineering milestones.</li>
+          </ul>
         </article>
 
-        <article class="rounded-2xl bg-frontier-900 border border-stone-800 p-6 space-y-3">
-          <div class="flex items-center justify-between gap-2">
-            <span class="px-2.5 py-1 rounded-md font-mono-tag text-[11px] bg-emerald-500/10 text-emerald-400 border border-emerald-400/25">1 JUN – 6 SEP</span>
-            <span class="font-mono-tag text-xs text-stone-500">Funded</span>
+        <article class="relative rounded-2xl bg-frontier-900 border border-stone-800 p-6 space-y-3">
+          <span class="absolute -left-[33px] sm:-left-[41px] top-7 w-3.5 h-3.5 rounded-full bg-emerald-500 ring-4 ring-frontier-950"></span>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="px-2.5 py-1 rounded-md font-mono-tag text-[11px] bg-emerald-500/10 text-emerald-300 border border-emerald-400/25">1 JUN – 6 SEP (3 MONTHS)</span>
+            <span class="px-2.5 py-1 rounded-md font-mono-tag text-[11px] bg-frontier-800 text-emerald-300 border border-emerald-500/30">Team Size: 15 &bull; Secured Funding</span>
           </div>
-          <h3 class="font-display text-xl font-bold text-white">ORVUS (Indian Dev Team)</h3>
-          <div class="text-sm font-semibold text-emerald-400">Game Director &bull; Game Designer &bull; Level Designer</div>
-          <p class="text-sm text-stone-300 leading-relaxed">
-            Led creative direction, multi-level facility spatial flow, and vertical-slice GDD planning for a sci-fi prison breakout narrative game; project subsequently secured funding.
-          </p>
+          <h3 class="font-display text-xl font-bold text-white">ORVUS (Indian Dev Team) — Game Director &amp; Level Designer</h3>
+          <ul class="space-y-1.5 text-sm text-stone-300 list-disc pl-5">
+            <li>Led a <strong class="text-white">15-person development team</strong> over 3 months, delivering a 6-stage prison breakout vertical slice and hand-drawn GDD.</li>
+            <li>Greyboxed interconnected facility wings, stealth/combat arenas, and weapon progression—helping the project <strong class="text-white">secure external funding</strong>.</li>
+          </ul>
         </article>
 
-        <article class="rounded-2xl bg-frontier-900 border border-stone-800 p-6 space-y-3">
-          <div class="flex items-center justify-between gap-2">
-            <span class="px-2.5 py-1 rounded-md font-mono-tag text-[11px] bg-red-500/10 text-emerald-400 border border-red-500/25">1 MAY – 15 SEP</span>
-            <span class="font-mono-tag text-xs text-stone-500">Contract</span>
+        <article class="relative rounded-2xl bg-frontier-900 border border-stone-800 p-6 space-y-3">
+          <span class="absolute -left-[33px] sm:-left-[41px] top-7 w-3.5 h-3.5 rounded-full bg-emerald-500 ring-4 ring-frontier-950"></span>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="px-2.5 py-1 rounded-md font-mono-tag text-[11px] bg-emerald-500/10 text-emerald-300 border border-emerald-400/25">1 MAY – 15 SEP (4.5 MONTHS)</span>
+            <span class="px-2.5 py-1 rounded-md font-mono-tag text-[11px] bg-emerald-500/20 text-emerald-200 border border-emerald-400/40 font-bold">Team Size: 25 (Largest) &bull; Funded</span>
           </div>
-          <h3 class="font-display text-xl font-bold text-white">REQUIEM (Japanese Indie Studio)</h3>
-          <div class="text-sm font-semibold text-emerald-400">Game Director &bull; Game Designer &bull; Story Writer</div>
-          <p class="text-sm text-stone-300 leading-relaxed">
-            Collaborated with a Japanese indie studio on creative direction, story writing, enemy archetypes, and vertical-slice design for a zombie survival horror title.
-          </p>
+          <h3 class="font-display text-xl font-bold text-white">REQUIEM (Japanese Indie Studio) — Contract Game Director &amp; Designer</h3>
+          <ul class="space-y-1.5 text-sm text-stone-300 list-disc pl-5">
+            <li>Directed creative vision and combat systems across a <strong class="text-white">25-person studio (largest team led)</strong> for a third-person zombie survival horror title.</li>
+            <li>Designed infected archetypes, boss encounter pacing, and vertical-slice documentation through funded contract completion.</li>
+          </ul>
         </article>
 
-        <article class="rounded-2xl bg-frontier-900 border border-stone-800 p-6 space-y-3">
-          <div class="flex items-center justify-between gap-2">
-            <span class="px-2.5 py-1 rounded-md font-mono-tag text-[11px] bg-stone-800 text-stone-300 border border-stone-700">1 JUN – 1 OCT</span>
-            <span class="font-mono-tag text-xs text-stone-500">Contract</span>
+        <article class="relative rounded-2xl bg-frontier-900 border border-stone-800 p-6 space-y-3">
+          <span class="absolute -left-[33px] sm:-left-[41px] top-7 w-3.5 h-3.5 rounded-full bg-emerald-500 ring-4 ring-frontier-950"></span>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="px-2.5 py-1 rounded-md font-mono-tag text-[11px] bg-stone-800 text-stone-300 border border-stone-700">1 JUN – 1 OCT (4 MONTHS)</span>
+            <span class="px-2.5 py-1 rounded-md font-mono-tag text-[11px] bg-frontier-800 text-stone-300 border border-stone-700">Team Size: 5 &bull; Contract</span>
           </div>
-          <h3 class="font-display text-xl font-bold text-white">ASHENFALL (Australian Team)</h3>
-          <div class="text-sm font-semibold text-emerald-400">Game Director &bull; Game Designer</div>
-          <p class="text-sm text-stone-300 leading-relaxed">
-            Partnered with an Australian team and artists on dark-fantasy narrative, protagonist concept sketches, melee combat mechanics, and vertical-slice planning.
-          </p>
+          <h3 class="font-display text-xl font-bold text-white">ASHENFALL (Australian Team) — Contract Game Director &amp; Designer</h3>
+          <ul class="space-y-1.5 text-sm text-stone-300 list-disc pl-5">
+            <li>Partnered with a <strong class="text-white">5-person Australian team</strong> to establish dark-fantasy narrative pillars, protagonist sketches, and melee combat mechanics.</li>
+            <li>Delivered structured GDD documentation and vertical-slice milestone scoping for early prototype production.</li>
+          </ul>
+        </article>
+
+        <article class="relative rounded-2xl bg-frontier-900 border border-stone-800 p-6 space-y-3">
+          <span class="absolute -left-[33px] sm:-left-[41px] top-7 w-3.5 h-3.5 rounded-full bg-emerald-600 ring-4 ring-frontier-950"></span>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="px-2.5 py-1 rounded-md font-mono-tag text-[11px] bg-stone-800 text-stone-300 border border-stone-700">SOLO CRAFT</span>
+            <span class="px-2.5 py-1 rounded-md font-mono-tag text-[11px] bg-frontier-800 text-stone-300 border border-stone-700">Team Size: 1 (Solo)</span>
+          </div>
+          <h3 class="font-display text-xl font-bold text-white">Independent Level Design &amp; Systems Practice</h3>
+          <ul class="space-y-1.5 text-sm text-stone-300 list-disc pl-5">
+            <li>Built <strong class="text-white">5 playable greybox levels</strong> in Unreal Engine 5 and Unity (parkour, stealth, dual-route tactical, and 4v4 multiplayer).</li>
+            <li>Produced <strong class="text-white">3 UE5 Sequencer cinematics</strong> with original BGM and <strong class="text-white">3 AAA systems breakdowns</strong> (RDR2, Black Myth: Wukong, Cyberpunk 2077).</li>
+          </ul>
         </article>
       </div>
 
+      <!-- Expanded Skill Chips Tied to Tabs -->
       <div id="skills" class="space-y-6 pt-4">
         <div>
-          <div class="font-mono-tag text-xs uppercase tracking-widest text-emerald-400">Skill Tree</div>
-          <h3 class="font-display text-2xl sm:text-3xl font-bold text-white mt-1">Direction, Design &amp; Engine Stack</h3>
+          <div class="font-mono-tag text-xs uppercase tracking-widest text-emerald-400">Verified Toolset &amp; Disciplines</div>
+          <h3 class="font-display text-2xl sm:text-3xl font-bold text-white mt-1">Technical &amp; Design Skills</h3>
         </div>
-        <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <div class="p-5 rounded-2xl bg-frontier-900 border border-stone-800 space-y-2">
-            <div class="font-display font-bold text-white">Direction &amp; Vision</div>
-            <p class="text-xs text-stone-300">Game Direction &bull; Creative Vision &bull; Vertical-Slice Planning</p>
+        <div class="grid sm:grid-cols-2 gap-4">
+          <div class="p-5 rounded-2xl bg-frontier-900 border border-stone-800 space-y-3">
+            <div class="font-display font-bold text-white text-sm">Engines, Scripting &amp; Level Design</div>
+            <div class="flex flex-wrap gap-2">
+              <span class="px-2.5 py-1 rounded-lg font-mono-tag text-xs bg-frontier-800 text-emerald-300 border border-emerald-500/25">Unreal Engine 5</span>
+              <span class="px-2.5 py-1 rounded-lg font-mono-tag text-xs bg-frontier-800 text-emerald-300 border border-emerald-500/25">Unity</span>
+              <span class="px-2.5 py-1 rounded-lg font-mono-tag text-xs bg-frontier-800 text-stone-200 border border-stone-700">Blueprints</span>
+              <span class="px-2.5 py-1 rounded-lg font-mono-tag text-xs bg-frontier-800 text-stone-200 border border-stone-700">C++</span>
+              <span class="px-2.5 py-1 rounded-lg font-mono-tag text-xs bg-frontier-800 text-stone-200 border border-stone-700">Greyboxing &amp; Blockouts</span>
+              <span class="px-2.5 py-1 rounded-lg font-mono-tag text-xs bg-frontier-800 text-stone-200 border border-stone-700">3-Lane 4v4 Maps</span>
+              <span class="px-2.5 py-1 rounded-lg font-mono-tag text-xs bg-frontier-800 text-stone-200 border border-stone-700">No-UI Onboarding</span>
+            </div>
           </div>
-          <div class="p-5 rounded-2xl bg-frontier-900 border border-stone-800 space-y-2">
-            <div class="font-display font-bold text-white">Systems &amp; GDD</div>
-            <p class="text-xs text-stone-300">GDD Documentation &bull; Combat Loops &bull; QA Iteration</p>
-          </div>
-          <div class="p-5 rounded-2xl bg-frontier-900 border border-stone-800 space-y-2">
-            <div class="font-display font-bold text-white">Level Design</div>
-            <p class="text-xs text-stone-300">UE5 Greyboxing &bull; Unity 4v4 Blockouts &bull; Sightlines &amp; Pacing</p>
-          </div>
-          <div class="p-5 rounded-2xl bg-frontier-900 border border-stone-800 space-y-2">
-            <div class="font-display font-bold text-white">Cinematics &amp; Audio</div>
-            <p class="text-xs text-stone-300">Environmental Storytelling &bull; UE5 Sequencer &bull; Original BGM</p>
+
+          <div class="p-5 rounded-2xl bg-frontier-900 border border-stone-800 space-y-3">
+            <div class="font-display font-bold text-white text-sm">Game Direction, Systems &amp; Cinematics</div>
+            <div class="flex flex-wrap gap-2">
+              <span class="px-2.5 py-1 rounded-lg font-mono-tag text-xs bg-frontier-800 text-emerald-300 border border-emerald-500/25">Team Direction (Up to 25)</span>
+              <span class="px-2.5 py-1 rounded-lg font-mono-tag text-xs bg-frontier-800 text-stone-200 border border-stone-700">Vertical-Slice GDDs</span>
+              <span class="px-2.5 py-1 rounded-lg font-mono-tag text-xs bg-frontier-800 text-stone-200 border border-stone-700">Combat Loop &amp; Pacing</span>
+              <span class="px-2.5 py-1 rounded-lg font-mono-tag text-xs bg-frontier-800 text-stone-200 border border-stone-700">Enemy &amp; Boss AI Design</span>
+              <span class="px-2.5 py-1 rounded-lg font-mono-tag text-xs bg-frontier-800 text-stone-200 border border-stone-700">UE5 Sequencer</span>
+              <span class="px-2.5 py-1 rounded-lg font-mono-tag text-xs bg-frontier-800 text-stone-200 border border-stone-700">Original BGM Scoring</span>
+            </div>
           </div>
         </div>
       </div>
@@ -483,37 +598,49 @@
     </div>
   </footer>
 
+
   <!-- GDD / Level Map Modal -->
   <div id="detail-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="modal-title">
-    <div class="w-full max-w-2xl max-h-[90vh] flex flex-col rounded-2xl bg-frontier-900 border border-emerald-500/30 shadow-2xl overflow-hidden">
+    <div class="w-full max-w-3xl max-h-[92vh] flex flex-col rounded-2xl bg-frontier-900 border border-emerald-500/30 shadow-2xl overflow-hidden">
       <div class="px-6 py-4 border-b border-stone-800 flex items-center justify-between gap-4">
-        <span id="modal-badge" class="font-mono-tag text-xs uppercase tracking-wider text-emerald-400">Quest Dossier</span>
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span id="modal-badge" class="font-mono-tag text-xs uppercase tracking-wider text-emerald-400 truncate">Dossier</span>
+          <span id="modal-team-badge" class="hidden px-2.5 py-0.5 rounded-full font-mono-tag text-[11px] bg-frontier-800 text-emerald-300 border border-emerald-500/30 shrink-0"></span>
+        </div>
         <button id="btn-close-modal" type="button" aria-label="Close modal" class="p-1.5 rounded-lg text-stone-400 hover:text-white hover:bg-frontier-800">
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
       <div class="p-6 overflow-y-auto space-y-5">
-        <a id="modal-yt-hero" href="#" target="_blank" rel="noopener noreferrer" class="hidden group relative block h-52 rounded-xl overflow-hidden border border-red-500/40 bg-gradient-to-br from-frontier-950 via-emerald-950/35 to-frontier-900 frontier-grid">
-          <img id="modal-yt-img" src="" alt="" onerror="this.style.display='none'" class="relative z-10 w-full h-full object-cover opacity-90 group-hover:scale-105 transition-transform duration-500" />
-          <div class="absolute inset-0 z-20 bg-gradient-to-t from-frontier-950/90 via-frontier-950/20 to-transparent"></div>
-          <div class="absolute inset-0 z-30 flex flex-col items-center justify-center gap-2">
-            <div class="w-16 h-11 rounded-xl bg-[#FF0000] text-white flex items-center justify-center shadow-xl shadow-red-950/70 group-hover:scale-110 transition-transform">
-              <i data-lucide="play" class="w-6 h-6 fill-white ml-0.5"></i>
-            </div>
-            <span class="px-3 py-1 rounded-full bg-frontier-950/90 border border-white/15 font-mono-tag text-[11px] text-white">Watch on YouTube</span>
+        <div id="modal-yt-embed-wrap" class="hidden space-y-2">
+          <div class="aspect-video w-full rounded-xl overflow-hidden border border-emerald-500/30 bg-frontier-950">
+            <iframe id="modal-yt-iframe" src="" title="Project Video" class="w-full h-full border-0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
           </div>
-        </a>
-        <div id="modal-image-wrap" class="hidden rounded-xl overflow-hidden border border-stone-800">
-          <img id="modal-image" src="" alt="" class="w-full h-52 object-cover" />
         </div>
-        <div id="modal-nda-wrap" class="hidden p-3.5 rounded-xl bg-rose-950/30 border border-rose-500/35 flex items-start gap-2.5">
+
+        <div id="modal-image-wrap" class="hidden group relative rounded-xl overflow-hidden border border-stone-800 cursor-zoom-in">
+          <img id="modal-image" src="" alt="" class="w-full h-56 object-cover group-hover:scale-[1.02] transition-transform duration-300" />
+          <div class="absolute bottom-2.5 left-2.5 right-2.5 flex items-center justify-between gap-2 pointer-events-none">
+            <span id="modal-image-credit" class="px-2.5 py-1 rounded-md bg-frontier-950/90 border border-emerald-500/30 font-mono-tag text-[10px] text-emerald-300"></span>
+            <span class="px-2.5 py-1 rounded-md bg-frontier-950/90 border border-white/15 font-mono-tag text-[10px] text-white inline-flex items-center gap-1">
+              <i data-lucide="zoom-in" class="w-3 h-3"></i> Click to Zoom
+            </span>
+          </div>
+        </div>
+
+        <div id="modal-nda-wrap" class="hidden p-3.5 rounded-xl bg-emerald-950/40 border border-emerald-500/30 flex items-start gap-2.5">
           <i data-lucide="shield-alert" class="w-4 h-4 text-emerald-400 shrink-0 mt-0.5"></i>
           <p id="modal-nda-text" class="text-xs text-stone-200 leading-relaxed"></p>
         </div>
+
         <div id="modal-gallery-wrap" class="hidden space-y-2.5">
-          <div id="modal-gallery-title" class="font-mono-tag text-[11px] uppercase tracking-wider text-emerald-400">Level Maps &amp; Screenshots</div>
+          <div class="flex items-center justify-between gap-2">
+            <div id="modal-gallery-title" class="font-mono-tag text-[11px] uppercase tracking-wider text-emerald-400">Original Work &amp; Maps</div>
+            <span class="font-mono-tag text-[10px] text-stone-400">Click any image to zoom full-screen</span>
+          </div>
           <div id="modal-gallery-grid" class="grid sm:grid-cols-2 gap-3"></div>
         </div>
+
         <div>
           <h3 id="modal-title" class="font-display text-2xl font-bold text-white"></h3>
           <p id="modal-subtitle" class="text-sm font-medium text-emerald-400 mt-1"></p>
@@ -533,19 +660,71 @@
         </div>
         <div id="modal-tags" class="flex flex-wrap gap-2"></div>
         <div class="pt-2 border-t border-stone-800 flex flex-wrap items-center justify-between gap-3">
-          <a id="modal-youtube-link" href="#" target="_blank" rel="noopener noreferrer" class="hidden inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold bg-emerald-400 text-slate-950 font-extrabold font-bold hover:bg-red-500 transition-colors">
+          <a id="modal-youtube-link" href="#" target="_blank" rel="noopener noreferrer" class="hidden inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold bg-emerald-400 text-slate-950 font-bold hover:bg-emerald-300 transition-colors">
             <i data-lucide="play-circle" class="w-3.5 h-3.5"></i>
-            <span>Watch Gameplay / Reel on YouTube</span>
+            <span>Open Video on YouTube</span>
           </a>
+          <button id="btn-close-modal-footer" type="button" class="px-4 py-2 rounded-lg text-xs font-semibold bg-frontier-800 text-stone-200 hover:bg-frontier-700">Close</button>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- Toast -->
-  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 px-4 py-3 rounded-xl bg-frontier-900 text-white text-xs sm:text-sm font-medium shadow-xl border border-emerald-400/40 flex items-center gap-2.5">
-    <i data-lucide="sparkles" class="w-4 h-4 text-emerald-400 shrink-0"></i>
-    <span id="toast-message">Done</span>
+  <!-- Full-Screen Image Lightbox Modal -->
+  <div id="lightbox-modal" class="hidden fixed inset-0 z-[70] flex flex-col items-center justify-center p-4 bg-black/95 backdrop-blur-md" role="dialog" aria-modal="true">
+    <div class="w-full max-w-6xl flex items-center justify-between gap-4 mb-3">
+      <div class="flex flex-wrap items-center gap-2 min-w-0">
+        <span id="lightbox-credit" class="px-2.5 py-1 rounded-md bg-emerald-500/20 border border-emerald-400/40 font-mono-tag text-xs text-emerald-300"></span>
+        <span id="lightbox-caption" class="text-xs sm:text-sm text-stone-200 truncate"></span>
+      </div>
+      <button id="btn-close-lightbox" type="button" class="px-3 py-1.5 rounded-lg bg-frontier-800 border border-stone-700 text-xs font-mono-tag text-white hover:bg-frontier-700 shrink-0">
+        Close [ESC]
+      </button>
+    </div>
+    <img id="lightbox-img" src="" alt="Zoomed view" class="max-w-full max-h-[84vh] object-contain rounded-xl border border-emerald-500/30 shadow-2xl" />
+  </div>
+
+  <!-- Printable Resume Summary Modal -->
+  <div id="resume-modal" class="hidden fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/85 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="resume-title">
+    <div class="w-full max-w-2xl max-h-[90vh] flex flex-col rounded-2xl bg-frontier-900 border border-emerald-500/30 shadow-2xl overflow-hidden">
+      <div class="px-6 py-4 border-b border-stone-800 flex items-center justify-between gap-4">
+        <span class="font-mono-tag text-xs uppercase tracking-wider text-emerald-400">Resume Summary // Piyush Singh</span>
+        <div class="flex items-center gap-2">
+          <button id="btn-print-resume" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-400 text-slate-950 font-bold text-xs hover:bg-emerald-300 transition-colors">
+            <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+            <span>Print / Save PDF</span>
+          </button>
+          <button id="btn-close-resume" type="button" aria-label="Close resume" class="p-1.5 rounded-lg text-stone-400 hover:text-white hover:bg-frontier-800">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+      <div class="p-6 overflow-y-auto space-y-5 text-sm text-stone-200">
+        <div class="border-b border-stone-800 pb-4">
+          <h3 id="resume-title" class="font-display text-2xl font-bold text-white">PIYUSH SINGH</h3>
+          <div class="text-emerald-400 font-semibold text-xs sm:text-sm mt-0.5">Game Director &bull; Game Designer &bull; Level Designer</div>
+          <div class="font-mono-tag text-xs text-stone-400 mt-2">piyush.dev7777@gmail.com &bull; linkedin.com/in/piyush-singh-6a1ab4325</div>
+        </div>
+        <div class="space-y-2">
+          <div class="font-mono-tag text-xs uppercase tracking-wider text-emerald-400">Experience (Chronological)</div>
+          <ul class="space-y-2 text-xs sm:text-sm text-stone-300">
+            <li><strong class="text-white">American Game Team (Current):</strong> Game Director &amp; Game Designer — Collaborating with a US-based development team on creative direction, core systems, and GDD planning.</li>
+            <li><strong class="text-white">Mass Up Studios (May 2026 – Present):</strong> Game Director &amp; Game Designer — Directing a <strong>20-person team</strong> on a competitive wrestling title; owning combat loop, grapple-counter specs, and vertical-slice milestones.</li>
+            <li><strong class="text-white">ORVUS (1 Jun – 6 Sep):</strong> Game Director &amp; Level Designer — Led a <strong>15-person team</strong> through 6-stage facility blockouts and hand-drawn GDD; project <strong>secured funding</strong>.</li>
+            <li><strong class="text-white">REQUIEM (1 May – 15 Sep):</strong> Contract Game Director &amp; Designer — Directed combat systems and narrative across a <strong>25-person Japanese indie team (largest team led)</strong>; funded contract completed.</li>
+            <li><strong class="text-white">ASHENFALL (1 Jun – 1 Oct):</strong> Contract Game Director &amp; Designer — Partnered with a <strong>5-person Australian team</strong> on melee combat mechanics, sketches, and vertical-slice GDD.</li>
+          </ul>
+        </div>
+        <div class="space-y-2">
+          <div class="font-mono-tag text-xs uppercase tracking-wider text-emerald-400">Independent Level &amp; Systems Portfolio</div>
+          <p class="text-xs sm:text-sm text-stone-300">5 playable greyboxes in Unreal Engine 5 &amp; Unity (Reach Me, Last Exit, No Way Back, End of Command, Vertex 4v4), 3 UE5 Sequencer cinematics with original BGM, and 3 AAA systems breakdowns.</p>
+        </div>
+        <div class="space-y-2">
+          <div class="font-mono-tag text-xs uppercase tracking-wider text-emerald-400">Core Skills</div>
+          <p class="text-xs sm:text-sm text-stone-300">Unreal Engine 5 &bull; Unity &bull; Blueprints &bull; C++ &bull; Level Greyboxing &bull; Combat Systems &bull; Vertical-Slice GDDs &bull; Cross-Functional Leadership (Up to 25) &bull; UE5 Sequencer &bull; Original BGM</p>
+        </div>
+      </div>
+    </div>
   </div>
 
   <script>
@@ -559,6 +738,8 @@
       const DIRECTION_PROJECTS = [
         {
           id: 'wrestling-game',
+          teamSize: 'Team of 20',
+          artCredit: 'Concept Key Art (AI-Assisted Pitch Visual)',
           title: 'WRESTLING GAME',
           studio: 'Mass Up Studios',
           role: 'Game Director & Game Designer',
@@ -577,6 +758,8 @@
         },
         {
           id: 'orvus',
+          teamSize: 'Team of 15',
+          artCredit: 'Concept Key Art (AI-Assisted Pitch Visual)',
           title: 'ORVUS',
           studio: 'Indian Development Team',
           role: 'Game Director • Game Designer • Level Designer',
@@ -602,6 +785,8 @@
         },
         {
           id: 'requiem',
+          teamSize: 'Team of 25 (Largest)',
+          artCredit: 'Concept Key Art (AI-Assisted Pitch Visual)',
           title: 'REQUIEM',
           studio: 'Japanese Indie Studio (Contract)',
           role: 'Game Director • Game Designer • Story Writer',
@@ -626,6 +811,8 @@
         },
         {
           id: 'ashenfall',
+          teamSize: 'Team of 5',
+          artCredit: 'Concept Key Art (AI-Assisted Pitch Visual)',
           title: 'ASHENFALL',
           studio: 'Australian Team (Contract)',
           role: 'Game Director & Game Designer',
@@ -833,6 +1020,7 @@
       };
 
       const state = {
+        mainTab: 'all',
         labTab: 'all',
         engineFilter: 'all',
         soundOn: true,
@@ -897,38 +1085,64 @@
         return 'bg-stone-500/15 text-stone-300 border-stone-500/30';
       }
 
+      function getYoutubeId(url) {
+        if (!url) return '';
+        const m = url.match(/(?:v=|youtu\.be\/|embed\/)([A-Za-z0-9_-]{6,})/);
+        return m ? m[1] : '';
+      }
+
+      function openLightbox(src, caption, credit) {
+        const lb = document.getElementById('lightbox-modal');
+        const img = document.getElementById('lightbox-img');
+        const cap = document.getElementById('lightbox-caption');
+        const cred = document.getElementById('lightbox-credit');
+        if (!lb || !img) return;
+        img.src = src;
+        if (cap) cap.textContent = caption || '';
+        if (cred) cred.textContent = credit || 'Original Work — Piyush Singh';
+        lb.classList.remove('hidden');
+      }
+
+      function closeLightbox() {
+        const lb = document.getElementById('lightbox-modal');
+        if (lb) lb.classList.add('hidden');
+      }
+
       function renderDirectionProjects() {
         const grid = document.getElementById('direction-grid');
         if (!grid) return;
         grid.innerHTML = DIRECTION_PROJECTS.map(function (p) {
           const tags = p.tags.map(function (t) {
-            return '<span class="px-2.5 py-0.5 rounded-md font-mono-tag text-[11px] bg-frontier-800 text-stone-300">' + t + '</span>';
+            return '<span class="px-2 py-0.5 rounded-md font-mono-tag text-[11px] bg-frontier-800 text-stone-300">' + t + '</span>';
           }).join('');
+          const origCount = p.gallery ? p.gallery.length : 0;
           return (
-            '<article data-kind="direction" data-id="' + p.id + '" class="card-clickable cursor-pointer group rounded-2xl bg-frontier-900 border border-stone-800 overflow-hidden flex flex-col justify-between hover:border-emerald-400/50 transition-all shadow-lg">' +
+            '<article data-kind="direction" data-id="' + p.id + '" class="director-reticle card-clickable cursor-pointer rounded-2xl bg-frontier-900 border border-stone-800 overflow-hidden flex flex-col justify-between hover:border-emerald-400/50 transition-colors">' +
               '<div>' +
-                '<div class="relative h-52 overflow-hidden bg-frontier-950">' +
-                  '<img src="' + p.image + '" alt="' + p.title + ' key art" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />' +
-                  '<div class="absolute inset-0 bg-gradient-to-t from-frontier-950/95 via-frontier-950/20 to-transparent"></div>' +
-                  '<div class="absolute top-3 left-3 right-3 flex items-center justify-between gap-2">' +
-                    '<span class="px-2.5 py-1 rounded-md font-mono-tag text-[11px] font-medium bg-frontier-950/85 text-stone-200 border border-white/10">' + p.studio + '</span>' +
-                    '<span class="px-2.5 py-1 rounded-md font-mono-tag text-[11px] font-medium border ' + statusBadgeClass(p.statusColor) + '">' + p.status + '</span>' +
+                '<div class="relative h-48 bg-frontier-950 overflow-hidden group/img">' +
+                  '<img src="' + p.image + '" alt="' + p.title + '" class="w-full h-full object-cover opacity-90 group-hover/img:scale-105 transition-transform duration-500" />' +
+                  '<div class="absolute inset-0 bg-gradient-to-t from-frontier-950 via-transparent to-transparent"></div>' +
+                  '<div class="absolute top-3 left-3 flex flex-wrap gap-1.5">' +
+                    '<span class="px-2.5 py-1 rounded-full font-mono-tag text-[11px] border ' + statusBadgeClass(p.statusColor) + '">' + p.status + '</span>' +
+                    '<span class="px-2.5 py-1 rounded-full font-mono-tag text-[11px] bg-frontier-950/90 text-emerald-300 border border-emerald-400/40 font-semibold">' + p.teamSize + '</span>' +
                   '</div>' +
-                  '<div class="absolute bottom-3 left-4 right-4">' +
-                    '<h3 class="font-display text-2xl font-bold text-white tracking-wide">' + p.title + '</h3>' +
-                    '<p class="text-xs font-medium text-emerald-300">' + p.role + '</p>' +
-                  '</div>' +
+                  '<span class="absolute bottom-2.5 right-2.5 px-2 py-0.5 rounded bg-frontier-950/85 border border-stone-700 font-mono-tag text-[10px] text-stone-300">' + (p.artCredit || 'Concept Key Art') + '</span>' +
                 '</div>' +
-                '<div class="p-6 space-y-4">' +
+                '<div class="p-6 space-y-2.5">' +
+                  '<div class="font-mono-tag text-[11px] uppercase tracking-wider text-emerald-400">' + p.studio + (origCount ? ' &bull; ' + origCount + ' Original GDD/Maps Inside' : '') + '</div>' +
+                  '<h3 class="font-display text-2xl font-bold text-white">' + p.title + '</h3>' +
+                  '<div class="text-xs font-semibold text-emerald-300">' + p.role + '</div>' +
                   '<p class="text-sm text-stone-300 leading-relaxed">' + p.summary + '</p>' +
-                  '<div class="flex flex-wrap gap-1.5">' + tags + '</div>' +
                 '</div>' +
               '</div>' +
-              '<div class="px-6 pb-6 pt-1">' +
-                '<button type="button" data-kind="direction" data-id="' + p.id + '" class="btn-open-detail inline-flex items-center gap-2 text-xs font-semibold text-emerald-400 hover:underline">' +
-                  '<span>Inspect GDD &amp; Level Map</span>' +
-                  '<i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>' +
-                '</button>' +
+              '<div class="px-6 pb-6 space-y-4">' +
+                '<div class="flex flex-wrap gap-1.5">' + tags + '</div>' +
+                '<div class="flex items-center justify-between gap-3 pt-1">' +
+                  '<button type="button" data-kind="direction" data-id="' + p.id + '" class="btn-open-detail inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-300 hover:underline">' +
+                    '<span>Open Dossier &amp; Sketches</span>' +
+                    '<i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>' +
+                  '</button>' +
+                '</div>' +
               '</div>' +
             '</article>'
           );
@@ -937,84 +1151,77 @@
       }
 
       function renderLabCard(item) {
-          const tags = item.tags.map(function (t) {
-            return '<span class="px-2 py-0.5 rounded-md font-mono-tag text-[11px] bg-frontier-800 text-stone-300">' + t + '</span>';
-          }).join('');
-          const thumbHtml = item.image
-            ? '<a href="' + item.youtube + '" target="_blank" rel="noopener noreferrer" class="relative block h-44 bg-gradient-to-br from-frontier-950 via-emerald-950/30 to-frontier-900 frontier-grid overflow-hidden group/img">' +
-                '<img src="' + item.image + '" alt="' + item.title + ' thumbnail" onerror="this.style.display=\'none\'" class="relative z-10 w-full h-full object-cover group-hover/img:scale-105 transition-transform duration-500 opacity-90" />' +
-                '<div class="absolute inset-0 z-20 bg-gradient-to-t from-frontier-950/90 via-transparent to-transparent"></div>' +
-                '<div class="absolute inset-0 z-30 flex items-center justify-center">' +
-                  '<span class="w-11 h-11 rounded-full bg-red-600/90 text-white flex items-center justify-center shadow-lg border border-emerald-300/30 group-hover/img:scale-110 transition-transform"><i data-lucide="play" class="w-5 h-5 ml-0.5"></i></span>' +
-                '</div>' +
-                '<span class="absolute top-2.5 left-2.5 z-30 px-2.5 py-0.5 rounded-md font-mono-tag text-[10px] bg-frontier-950/90 text-emerald-300 border border-emerald-400/30">' + item.badge + '</span>' +
-              '</a>'
-            : '<div class="px-6 pt-6"><span class="inline-block px-2.5 py-0.5 rounded-md font-mono-tag text-[11px] bg-emerald-500/10 text-emerald-400 border border-emerald-400/25">' + item.badge + '</span></div>';
+        const tags = item.tags.map(function (t) {
+          return '<span class="px-2 py-0.5 rounded-md font-mono-tag text-[11px] bg-frontier-800 text-stone-300">' + t + '</span>';
+        }).join('');
 
-          return (
-            '<article data-kind="lab" data-tab="' + item._tab + '" data-id="' + item.id + '" class="card-clickable cursor-pointer rounded-2xl bg-frontier-900 border border-stone-800 overflow-hidden flex flex-col justify-between hover:border-emerald-400/50 transition-colors">' +
-              '<div>' +
-                thumbHtml +
-                '<div class="p-6 space-y-2.5">' +
-                  '<h3 class="font-display text-xl font-bold text-white">' + item.title + '</h3>' +
-                  '<p class="text-sm text-stone-300 leading-relaxed">' + item.summary + '</p>' +
-                '</div>' +
-              '</div>' +
-              '<div class="px-6 pb-6 space-y-4">' +
-                '<div class="flex flex-wrap gap-1.5">' + tags + '</div>' +
-                '<div class="flex flex-wrap items-center justify-between gap-3">' +
-                  '<button type="button" data-kind="lab" data-tab="' + item._tab + '" data-id="' + item.id + '" class="btn-open-detail inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-300 hover:underline">' +
-                    '<span>Open Dossier</span>' +
-                    '<i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>' +
-                  '</button>' +
-                  (item.youtube ? '<a href="' + item.youtube + '" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold bg-red-600/20 text-red-300 border border-red-500/30 hover:bg-emerald-500/35 transition-colors"><i data-lucide="play" class="w-3 h-3"></i><span>Watch Video</span></a>' : '') +
-                '</div>' +
-              '</div>' +
-            '</article>'
-          );
+        let mediaHtml = '<div class="px-6 pt-6 flex items-center justify-between gap-2">' +
+          '<span class="inline-block px-2.5 py-0.5 rounded-md font-mono-tag text-[11px] bg-emerald-500/10 text-emerald-400 border border-emerald-400/25">' + item.badge + '</span>' +
+          '<span class="px-2 py-0.5 rounded-md font-mono-tag text-[10px] bg-frontier-800 text-stone-300 border border-stone-700">Solo (1)</span>' +
+        '</div>';
 
+        if (item.image) {
+          mediaHtml =
+            '<div class="relative h-44 bg-gradient-to-br from-frontier-950 via-emerald-950/30 to-frontier-900 frontier-grid overflow-hidden group/img">' +
+              '<img src="' + item.image + '" alt="' + item.title + ' preview" onerror="this.style.opacity=\'0\'" class="relative z-10 w-full h-full object-cover group-hover/img:scale-105 transition-transform duration-500 opacity-90" />' +
+              '<div class="absolute inset-0 z-20 bg-gradient-to-t from-frontier-950/90 via-transparent to-transparent"></div>' +
+              '<div class="absolute inset-0 z-30 flex items-center justify-center">' +
+                '<span class="w-11 h-11 rounded-full bg-emerald-500/90 text-slate-950 flex items-center justify-center shadow-lg border border-emerald-200/40 group-hover/img:scale-110 transition-transform"><i data-lucide="play" class="w-5 h-5 ml-0.5"></i></span>' +
+              '</div>' +
+              '<span class="absolute top-2.5 left-2.5 z-30 px-2.5 py-0.5 rounded-md font-mono-tag text-[10px] bg-frontier-950/90 text-emerald-300 border border-emerald-400/30">' + item.badge + '</span>' +
+              '<span class="absolute top-2.5 right-2.5 z-30 px-2 py-0.5 rounded-md font-mono-tag text-[10px] bg-frontier-950/90 text-stone-200 border border-stone-700">Solo (1)</span>' +
+            '</div>';
+        }
+
+        return (
+          '<article data-kind="lab" data-tab="' + item._tab + '" data-id="' + item.id + '" class="card-clickable cursor-pointer rounded-2xl bg-frontier-900 border border-stone-800 overflow-hidden flex flex-col justify-between hover:border-emerald-400/50 transition-colors">' +
+            '<div>' +
+              mediaHtml +
+              '<div class="p-6 space-y-2">' +
+                '<h3 class="font-display text-xl font-bold text-white">' + item.title + '</h3>' +
+                '<p class="text-sm text-stone-300 leading-relaxed">' + item.summary + '</p>' +
+              '</div>' +
+            '</div>' +
+            '<div class="px-6 pb-6 space-y-3.5">' +
+              '<div class="flex flex-wrap gap-1.5">' + tags + '</div>' +
+              '<div class="flex flex-wrap items-center justify-between gap-3 pt-1">' +
+                '<button type="button" data-kind="lab" data-tab="' + item._tab + '" data-id="' + item.id + '" class="btn-open-detail inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-300 hover:underline">' +
+                  '<span>' + (item.youtube ? 'Watch &amp; Inspect Dossier' : 'Open Breakdown') + '</span>' +
+                  '<i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>' +
+                '</button>' +
+                (item.youtube ? '<a href="' + item.youtube + '" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-mono-tag bg-frontier-800 text-stone-200 border border-stone-700 hover:border-emerald-400/40 transition-colors"><i data-lucide="external-link" class="w-3 h-3"></i><span>YouTube</span></a>' : '') +
+              '</div>' +
+            '</div>' +
+          '</article>'
+        );
       }
 
-      function renderLab() {
-        const grid = document.getElementById('lab-grid');
-        const filterBar = document.getElementById('engine-filter-bar');
-        if (!grid || !filterBar) return;
+      function renderDesignTab() {
+        const grid = document.getElementById('design-grid');
+        if (!grid) return;
 
-        filterBar.style.display = state.labTab === 'levels' ? 'flex' : 'none';
+        let levels = (LAB_ITEMS.levels || []).map(function (it) { return Object.assign({ _tab: 'levels' }, it); });
+        if (state.engineFilter !== 'all') {
+          levels = levels.filter(function (item) { return item.engine === state.engineFilter; });
+        }
+        const breakdowns = (LAB_ITEMS.breakdowns || []).map(function (it) { return Object.assign({ _tab: 'breakdowns' }, it); });
 
         const groups = [
           {
-            key: 'levels',
-            code: '01 // Level Design',
-            title: 'Level Design &amp; Blockouts',
-            subtitle: 'Playable UE5 &amp; Unity greyboxes, combat arenas, and spatial flow'
+            code: '01 // Playable Level Design',
+            title: 'Level Blockouts &amp; Greyboxes',
+            subtitle: 'Hand-drawn layout maps &amp; UE5 / Unity walkthroughs (Solo execution)',
+            items: levels
           },
           {
-            key: 'cinematics',
-            code: '02 // Cinematics &amp; Audio',
-            title: 'Cinematics &amp; Original Scoring',
-            subtitle: 'UE5 Sequencer camera direction paired with custom-composed BGM'
-          },
-          {
-            key: 'breakdowns',
-            code: '03 // AAA Breakdowns',
+            code: '02 // Systems Analysis',
             title: 'AAA Game Design Breakdowns',
-            subtitle: 'Structured deconstructions of combat pacing, traversal, and world immersion'
+            subtitle: 'Combat pacing, traversal &amp; world-immersion deconstructions',
+            items: breakdowns
           }
         ];
 
-        const activeGroups = state.labTab === 'all'
-          ? groups
-          : groups.filter(function (g) { return g.key === state.labTab; });
-
-        grid.innerHTML = activeGroups.map(function (g) {
-          let items = (LAB_ITEMS[g.key] || []).map(function (it) {
-            return Object.assign({ _tab: g.key }, it);
-          });
-          if (g.key === 'levels' && state.labTab === 'levels' && state.engineFilter !== 'all') {
-            items = items.filter(function (item) { return item.engine === state.engineFilter; });
-          }
-          const cardsHtml = items.map(renderLabCard).join('');
+        grid.innerHTML = groups.map(function (g) {
           return (
             '<div class="space-y-5">' +
               '<div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 pb-3 border-b border-emerald-900/70">' +
@@ -1022,16 +1229,24 @@
                   '<div class="font-mono-tag text-[11px] uppercase tracking-widest text-emerald-400">' + g.code + '</div>' +
                   '<h3 class="font-display text-xl sm:text-2xl font-bold text-white flex items-center gap-2.5">' +
                     '<span>' + g.title + '</span>' +
-                    '<span class="px-2.5 py-0.5 rounded-full font-mono-tag text-xs bg-frontier-800 text-emerald-300 border border-emerald-500/30">' + items.length + '</span>' +
+                    '<span class="px-2.5 py-0.5 rounded-full font-mono-tag text-xs bg-frontier-800 text-emerald-300 border border-emerald-500/30">' + g.items.length + '</span>' +
                   '</h3>' +
                 '</div>' +
                 '<p class="text-xs sm:text-sm text-stone-400">' + g.subtitle + '</p>' +
               '</div>' +
-              '<div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">' + cardsHtml + '</div>' +
+              '<div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">' + g.items.map(renderLabCard).join('') + '</div>' +
             '</div>'
           );
         }).join('');
 
+        if (window.lucide) window.lucide.createIcons();
+      }
+
+      function renderCinematicsTab() {
+        const grid = document.getElementById('cinematics-grid');
+        if (!grid) return;
+        const items = (LAB_ITEMS.cinematics || []).map(function (it) { return Object.assign({ _tab: 'cinematics' }, it); });
+        grid.innerHTML = items.map(renderLabCard).join('');
         if (window.lucide) window.lucide.createIcons();
       }
 
@@ -1048,29 +1263,44 @@
         markDiscovered(id);
 
         document.getElementById('modal-badge').textContent = kind === 'direction' ? (item.studio + ' • ' + item.status) : item.badge;
+        const teamBadge = document.getElementById('modal-team-badge');
+        if (teamBadge) {
+          teamBadge.textContent = item.teamSize || 'Solo (1)';
+          teamBadge.classList.remove('hidden');
+        }
         document.getElementById('modal-title').textContent = item.title;
         document.getElementById('modal-subtitle').textContent = item.role || item.badge;
         document.getElementById('modal-description').textContent = item.summary;
 
-        const ytHero = document.getElementById('modal-yt-hero');
-        const ytImg = document.getElementById('modal-yt-img');
+        const ytWrap = document.getElementById('modal-yt-embed-wrap');
+        const ytIframe = document.getElementById('modal-yt-iframe');
         const imgWrap = document.getElementById('modal-image-wrap');
         const imgEl = document.getElementById('modal-image');
+        const imgCredit = document.getElementById('modal-image-credit');
+
         if (item.youtube) {
-          ytHero.href = item.youtube;
-          ytImg.style.display = '';
-          ytImg.src = item.image || '';
-          ytImg.alt = item.title + ' on YouTube';
-          ytHero.classList.remove('hidden');
-          imgWrap.classList.add('hidden');
+          const vid = getYoutubeId(item.youtube);
+          if (ytIframe) ytIframe.src = 'https://www.youtube-nocookie.com/embed/' + vid + '?rel=0';
+          if (ytWrap) ytWrap.classList.remove('hidden');
+          if (imgWrap) imgWrap.classList.add('hidden');
         } else if (item.image) {
-          ytHero.classList.add('hidden');
-          imgEl.src = item.image;
-          imgEl.alt = item.title;
-          imgWrap.classList.remove('hidden');
+          if (ytIframe) ytIframe.src = '';
+          if (ytWrap) ytWrap.classList.add('hidden');
+          if (imgEl) {
+            imgEl.src = item.image;
+            imgEl.alt = item.title;
+          }
+          if (imgCredit) imgCredit.textContent = item.artCredit || 'Original Work — Piyush Singh';
+          if (imgWrap) {
+            imgWrap.classList.remove('hidden');
+            imgWrap.onclick = function () {
+              openLightbox(item.image, item.title, item.artCredit || 'Original Work — Piyush Singh');
+            };
+          }
         } else {
-          ytHero.classList.add('hidden');
-          imgWrap.classList.add('hidden');
+          if (ytIframe) ytIframe.src = '';
+          if (ytWrap) ytWrap.classList.add('hidden');
+          if (imgWrap) imgWrap.classList.add('hidden');
         }
 
         const flowWrap = document.getElementById('modal-flow-wrap');
@@ -1106,12 +1336,17 @@
         const galleryGrid = document.getElementById('modal-gallery-grid');
         if (galleryWrap && galleryGrid) {
           if (item.gallery && item.gallery.length) {
-            if (galleryTitle) galleryTitle.textContent = item.galleryTitle || 'Level Maps & Screenshots';
+            if (galleryTitle) galleryTitle.textContent = item.galleryTitle || 'Original Sketches, Level Maps & Blockouts';
             galleryGrid.innerHTML = item.gallery.map(function (g) {
+              const cred = g.credit || 'Original Work — Piyush Singh';
               return (
-                '<figure class="rounded-xl overflow-hidden border border-stone-700/80 bg-frontier-950">' +
-                  '<img src="' + g.src + '" alt="' + g.caption + '" class="w-full h-48 object-cover" />' +
-                  '<figcaption class="px-3 py-2 text-[11px] font-mono-tag text-stone-300 border-t border-stone-800">' + g.caption + '</figcaption>' +
+                '<figure class="gallery-zoom-item group cursor-zoom-in rounded-xl overflow-hidden border border-stone-800 hover:border-emerald-400/60 bg-frontier-950 transition-colors" data-src="' + g.src + '" data-caption="' + g.caption.replace(/"/g, '&quot;') + '" data-credit="' + cred + '">' +
+                  '<div class="relative">' +
+                    '<img src="' + g.src + '" alt="' + g.caption.replace(/"/g, '&quot;') + '" class="w-full h-44 object-cover group-hover:scale-[1.03] transition-transform duration-300" />' +
+                    '<span class="absolute top-2 right-2 px-2 py-0.5 rounded bg-frontier-950/90 border border-white/15 font-mono-tag text-[10px] text-white">Zoom</span>' +
+                    '<span class="absolute bottom-2 left-2 px-2 py-0.5 rounded bg-frontier-950/90 border border-emerald-500/35 font-mono-tag text-[10px] text-emerald-300">' + cred + '</span>' +
+                  '</div>' +
+                  '<figcaption class="px-3 py-2 text-[11px] font-mono-tag text-stone-300 leading-snug border-t border-stone-800/80">' + g.caption + '</figcaption>' +
                 '</figure>'
               );
             }).join('');
@@ -1122,7 +1357,7 @@
         }
 
         document.getElementById('modal-bullets').innerHTML = item.bullets.map(function (b) {
-          return '<li class="flex items-start gap-2.5"><i data-lucide="chevron-right" class="w-4 h-4 text-emerald-400 shrink-0 mt-0.5"></i><span>' + b + '</span></li>';
+          return '<li class="flex items-start gap-2.5"><span class="mt-2 w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0"></span><span>' + b + '</span></li>';
         }).join('');
 
         document.getElementById('modal-tags').innerHTML = item.tags.map(function (t) {
@@ -1136,11 +1371,14 @@
         } else {
           ytLink.classList.add('hidden');
         }
+
         document.getElementById('detail-modal').classList.remove('hidden');
         if (window.lucide) window.lucide.createIcons();
       }
 
       function closeModal() {
+        const ytIframe = document.getElementById('modal-yt-iframe');
+        if (ytIframe) ytIframe.src = '';
         document.getElementById('detail-modal').classList.add('hidden');
       }
 
@@ -1152,25 +1390,26 @@
 
         const keys = {};
         const touchDirs = { up: false, down: false, left: false, right: false };
-        const player = { x: 0.5, y: 0.54, radius: 13, dashTimer: 0, dashCooldown: 0 };
+        const player = { x: 0.5, y: 0.50, radius: 13, dashTimer: 0, dashCooldown: 0 };
         const particles = [];
         const floatingTexts = [];
         let collectedCount = 0;
 
         const relics = [
-          { id: 'r1', label: 'GDD', nx: 0.34, ny: 0.42, collected: false },
-          { id: 'r2', label: 'UE5', nx: 0.66, ny: 0.42, collected: false },
-          { id: 'r3', label: 'UNITY', nx: 0.34, ny: 0.68, collected: false },
-          { id: 'r4', label: 'COMBAT', nx: 0.66, ny: 0.68, collected: false },
-          { id: 'r5', label: 'VISION', nx: 0.5, ny: 0.82, collected: false }
+          { id: 'r1', label: 'GDD', nx: 0.28, ny: 0.50, collected: false },
+          { id: 'r2', label: 'UE5', nx: 0.72, ny: 0.50, collected: false },
+          { id: 'r3', label: 'COMBAT', nx: 0.50, ny: 0.36, collected: false },
+          { id: 'r4', label: 'VISION', nx: 0.50, ny: 0.64, collected: false }
         ];
 
         const portals = [
-          { id: 'wrestling-game', kind: 'direction', label: 'WRESTLING GAME', sub: 'Mass Up Studios', nx: 0.18, ny: 0.28, color: '#34d399' },
-          { id: 'orvus', kind: 'direction', label: 'ORVUS', sub: 'Sci-Fi • Funded', nx: 0.82, ny: 0.28, color: '#34d399' },
-          { id: 'requiem', kind: 'direction', label: 'REQUIEM', sub: 'Survival Horror', nx: 0.18, ny: 0.76, color: '#f43f5e' },
-          { id: 'ashenfall', kind: 'direction', label: 'ASHENFALL', sub: 'Dark Fantasy', nx: 0.82, ny: 0.76, color: '#c084fc' },
-          { id: 'personal-levels', kind: 'scroll', target: '#personal-lab', label: 'PERSONAL GAME DESIGN', sub: 'Reach Me & 10 More', nx: 0.5, ny: 0.22, color: '#e879f9' }
+          { id: 'stat-teams', kind: 'stat', label: '4+ TEAMS', sub: 'IN • JP • AU • US', msg: 'Global Direction: Led teams across India, Japan, Australia, and the United States.', nx: 0.22, ny: 0.20, color: '#34d399' },
+          { id: 'stat-largest', kind: 'stat', label: '25 MAX TEAM', sub: 'Requiem (Largest)', msg: 'Largest Team Led: 25 developers on REQUIEM (Japanese Indie Studio, Funded).', nx: 0.50, ny: 0.20, color: '#34d399' },
+          { id: 'stat-solo', kind: 'stat', label: '11 SOLO', sub: '5 Levels • 3 Cine • 3 AAA', msg: '11 Solo Works: 5 playable UE5/Unity levels, 3 Sequencer cinematics & 3 AAA breakdowns.', nx: 0.78, ny: 0.20, color: '#38bdf8' },
+          { id: 'wrestling-game', kind: 'direction', label: 'WRESTLING', sub: 'Team of 20', nx: 0.16, ny: 0.80, color: '#34d399' },
+          { id: 'orvus', kind: 'direction', label: 'ORVUS', sub: 'Team of 15', nx: 0.39, ny: 0.80, color: '#34d399' },
+          { id: 'requiem', kind: 'direction', label: 'REQUIEM', sub: 'Team of 25', nx: 0.61, ny: 0.80, color: '#f43f5e' },
+          { id: 'ashenfall', kind: 'direction', label: 'ASHENFALL', sub: 'Team of 5', nx: 0.84, ny: 0.80, color: '#c084fc' }
         ];
 
         let width = 800;
@@ -1206,6 +1445,20 @@
           if (!portal) return;
           if (portal.kind === 'direction') {
             openDetailModal('direction', portal.id);
+          } else if (portal.kind === 'stat') {
+            playTone(740, 0.14, 'triangle');
+            markDiscovered(portal.id);
+            showToast(portal.msg);
+            floatingTexts.push({
+              x: portal.nx * width,
+              y: portal.ny * height - 20,
+              text: portal.label,
+              life: 1.5
+            });
+          } else if (portal.kind === 'tab') {
+            playTone(520, 0.15, 'triangle');
+            markDiscovered(portal.id);
+            setMainTab(portal.tab, true);
           } else if (portal.kind === 'scroll') {
             playTone(520, 0.15, 'triangle');
             markDiscovered('personal-levels');
@@ -1483,74 +1736,173 @@
         loop();
       }
 
+      function setMainTab(tab, shouldScroll) {
+        state.mainTab = tab;
+        const visiblePanels = tab === 'all'
+          ? ['panel-direction', 'panel-design', 'panel-cinematics', 'panel-experience']
+          : ['panel-' + tab];
+        document.querySelectorAll('.main-panel').forEach(function (panel) {
+          panel.classList.toggle('hidden', visiblePanels.indexOf(panel.id) === -1);
+        });
+        document.querySelectorAll('.main-tab-btn').forEach(function (btn) {
+          const active = btn.getAttribute('data-main-tab') === tab;
+          btn.className = active
+            ? 'main-tab-btn shrink-0 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-400 text-slate-950 transition-colors'
+            : 'main-tab-btn shrink-0 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-frontier-900 text-stone-300 border border-stone-800 hover:border-emerald-400/50 transition-colors';
+        });
+        if (tab === 'map') {
+          setTimeout(function () { window.dispatchEvent(new Event('resize')); }, 30);
+        }
+        if (shouldScroll) {
+          const nav = document.getElementById('workspace-nav');
+          if (nav) nav.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      }
+
+      function openResumeModal() {
+        const rm = document.getElementById('resume-modal');
+        if (rm) rm.classList.remove('hidden');
+      }
+
+      function closeResumeModal() {
+        const rm = document.getElementById('resume-modal');
+        if (rm) rm.classList.add('hidden');
+      }
+
       document.addEventListener('DOMContentLoaded', function () {
         renderDirectionProjects();
-        renderLab();
+        renderDesignTab();
+        renderCinematicsTab();
+        setMainTab('all', false);
         initPlayableHub();
 
-        document.getElementById('btn-sound-toggle').addEventListener('click', function () {
-          state.soundOn = !state.soundOn;
-          document.getElementById('icon-sound-on').classList.toggle('hidden', !state.soundOn);
-          document.getElementById('icon-sound-off').classList.toggle('hidden', state.soundOn);
-          document.getElementById('sound-label').textContent = state.soundOn ? 'SFX' : 'MUTE';
-          if (state.soundOn) playTone(520, 0.1, 'sine');
-        });
+        const btnTestSfx = document.getElementById('btn-test-sfx');
+        if (btnTestSfx) {
+          btnTestSfx.addEventListener('click', function () {
+            state.soundOn = true;
+            const onEl = document.getElementById('icon-sound-on');
+            const offEl = document.getElementById('icon-sound-off');
+            const lbl = document.getElementById('sound-label');
+            if (onEl) onEl.classList.remove('hidden');
+            if (offEl) offEl.classList.add('hidden');
+            if (lbl) lbl.textContent = 'SFX';
+            playTone(523.25, 0.1, 'triangle');
+            setTimeout(function () { playTone(659.25, 0.1, 'triangle'); }, 80);
+            setTimeout(function () { playTone(783.99, 0.18, 'triangle'); }, 160);
+            showToast('Game SFX Active — Explore cards or Play 2D Map!');
+          });
+        }
+
+        const heroReelStage = document.getElementById('hero-reel-stage');
+        if (heroReelStage) {
+          heroReelStage.addEventListener('click', function () {
+            const vid = heroReelStage.getAttribute('data-vid');
+            if (!vid) return;
+            playTone(620, 0.12, 'triangle');
+            heroReelStage.innerHTML =
+              '<iframe src="https://www.youtube-nocookie.com/embed/' + vid + '?autoplay=1&rel=0" title="Piyush Singh — Demo Reel" class="w-full h-full border-0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>';
+          });
+        }
+
+        const btnSound = document.getElementById('btn-sound-toggle');
+        if (btnSound) {
+          btnSound.addEventListener('click', function () {
+            state.soundOn = !state.soundOn;
+            document.getElementById('icon-sound-on').classList.toggle('hidden', !state.soundOn);
+            document.getElementById('icon-sound-off').classList.toggle('hidden', state.soundOn);
+            document.getElementById('sound-label').textContent = state.soundOn ? 'SFX' : 'MUTE';
+            if (state.soundOn) playTone(560, 0.1, 'sine');
+          });
+        }
 
         const mobileMenu = document.getElementById('mobile-menu');
-        document.getElementById('btn-mobile-menu').addEventListener('click', function () {
-          mobileMenu.classList.toggle('hidden');
-        });
-        document.querySelectorAll('.mobile-nav-link').forEach(function (link) {
-          link.addEventListener('click', function () {
-            mobileMenu.classList.add('hidden');
+        const btnMobile = document.getElementById('btn-mobile-menu');
+        if (btnMobile && mobileMenu) {
+          btnMobile.addEventListener('click', function () {
+            mobileMenu.classList.toggle('hidden');
           });
-        });
-
-        document.getElementById('lab-tabs').addEventListener('click', function (e) {
-          const btn = e.target.closest('.lab-tab-btn');
-          if (!btn) return;
-          playTone(480, 0.08, 'sine');
-          state.labTab = btn.getAttribute('data-tab');
-          document.querySelectorAll('.lab-tab-btn').forEach(function (b) {
-            const active = b === btn;
-            b.className = active
-              ? 'lab-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-400 text-slate-950 font-extrabold font-bold transition-colors'
-              : 'lab-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-frontier-800 text-stone-300 border border-stone-700 hover:border-emerald-400/40 transition-colors';
+          document.querySelectorAll('.mobile-nav-link').forEach(function (link) {
+            link.addEventListener('click', function () {
+              mobileMenu.classList.add('hidden');
+            });
           });
-          renderLab();
-        });
-
-        document.getElementById('engine-filter-bar').addEventListener('click', function (e) {
-          const btn = e.target.closest('.engine-btn');
-          if (!btn) return;
-          playTone(420, 0.07, 'sine');
-          state.engineFilter = btn.getAttribute('data-engine');
-          document.querySelectorAll('.engine-btn').forEach(function (b) {
-            const active = b === btn;
-            b.className = active
-              ? 'engine-btn px-3 py-1 rounded-lg font-mono-tag text-xs bg-emerald-400 text-slate-950 font-extrabold font-bold'
-              : 'engine-btn px-3 py-1 rounded-lg font-mono-tag text-xs bg-frontier-800 text-stone-300 border border-stone-700';
-          });
-          renderLab();
-        });
+        }
 
         document.body.addEventListener('click', function (e) {
+          const tabTrigger = e.target.closest('[data-main-tab]');
+          if (tabTrigger) {
+            playTone(480, 0.08, 'sine');
+            setMainTab(tabTrigger.getAttribute('data-main-tab'), true);
+            return;
+          }
+
+          const zoomItem = e.target.closest('.gallery-zoom-item');
+          if (zoomItem) {
+            openLightbox(
+              zoomItem.getAttribute('data-src'),
+              zoomItem.getAttribute('data-caption'),
+              zoomItem.getAttribute('data-credit')
+            );
+            return;
+          }
+
           if (e.target.closest('a')) return;
           const target = e.target.closest('.btn-open-detail, .card-clickable');
-          if (!target) return;
-          openDetailModal(
-            target.getAttribute('data-kind'),
-            target.getAttribute('data-id'),
-            target.getAttribute('data-tab')
-          );
+          if (target) {
+            openDetailModal(
+              target.getAttribute('data-kind'),
+              target.getAttribute('data-id'),
+              target.getAttribute('data-tab')
+            );
+          }
         });
 
+        const engineBar = document.getElementById('engine-filter-bar');
+        if (engineBar) {
+          engineBar.addEventListener('click', function (e) {
+            const btn = e.target.closest('.engine-btn');
+            if (!btn) return;
+            playTone(420, 0.07, 'sine');
+            state.engineFilter = btn.getAttribute('data-engine');
+            document.querySelectorAll('.engine-btn').forEach(function (b) {
+              const active = b === btn;
+              b.className = active
+                ? 'engine-btn px-3 py-1.5 rounded-lg font-mono-tag text-xs bg-emerald-400 text-slate-950 font-bold'
+                : 'engine-btn px-3 py-1.5 rounded-lg font-mono-tag text-xs bg-frontier-800 text-stone-300 border border-stone-700';
+            });
+            renderDesignTab();
+          });
+        }
+
         document.getElementById('btn-close-modal').addEventListener('click', closeModal);
+        document.getElementById('btn-close-modal-footer').addEventListener('click', closeModal);
         document.getElementById('detail-modal').addEventListener('click', function (e) {
           if (e.target.id === 'detail-modal') closeModal();
         });
+
+        document.getElementById('btn-close-lightbox').addEventListener('click', closeLightbox);
+        document.getElementById('lightbox-modal').addEventListener('click', function (e) {
+          if (e.target.id === 'lightbox-modal') closeLightbox();
+        });
+
+        ['btn-open-resume', 'btn-hero-resume', 'btn-exp-resume'].forEach(function (id) {
+          const el = document.getElementById(id);
+          if (el) el.addEventListener('click', openResumeModal);
+        });
+        document.getElementById('btn-close-resume').addEventListener('click', closeResumeModal);
+        document.getElementById('resume-modal').addEventListener('click', function (e) {
+          if (e.target.id === 'resume-modal') closeResumeModal();
+        });
+        document.getElementById('btn-print-resume').addEventListener('click', function () {
+          window.print();
+        });
+
         document.addEventListener('keydown', function (e) {
-          if (e.key === 'Escape') closeModal();
+          if (e.key === 'Escape') {
+            closeLightbox();
+            closeResumeModal();
+            closeModal();
+          }
         });
 
         document.getElementById('btn-copy-email').addEventListener('click', function () {
